@@ -1,0 +1,24 @@
+{
+  "name": "WorkCrew 2027",
+  "short_name": "WorkCrew",
+  "description": "A companion for the men who serve the weekend: the sessions in brief, daily preparation, and a prayer list of your own.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E4E4CC",
+  "theme_color": "#2B351C",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
