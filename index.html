@@ -2372,7 +2372,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
       <div class="crest-medallion" aria-hidden="true"><svg focusable="false"><use href="#mj-mark"/></svg></div>
       <div class="guide-eyebrow" id="profile-eyebrow">Profile</div>
       <h1 class="guide-display" id="profile-page-title">WorkCrew 2027</h1>
-      <p class="guide-lead" id="profile-lead">For the men who serve the weekend: know what is coming, go there first, and pray for the men by what they are about to hear.</p>
+      <p class="guide-lead" id="profile-lead">The world is at war. The human heart is the prize.</p>
       <ol class="steps" id="profile-steps"></ol>
       <div class="eyebrow eyebrow--rule">Who is serving?</div>
       <div class="form-row">
@@ -2458,8 +2458,7 @@ const CONTENT = {
   app: {
     name: 'WorkCrew 2027',
     mark: ['WorkCrew', '2027'],
-    tagline: 'The world is at war. The human heart is the prize.',
-    lead: 'For the men who serve the weekend: know what is coming, go there first, and pray for the men by what they are about to hear.'
+    tagline: 'The world is at war. The human heart is the prize.'
   },
 
   event: {
@@ -5395,7 +5394,7 @@ function fillStatic() {
   const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
   set('heroEyebrow', CONTENT.event.dates);
   set('heroLead', CONTENT.app.tagline);
-  set('profile-lead', CONTENT.app.lead);
+  set('profile-lead', CONTENT.app.tagline);
   set('profile-me-label', CONTENT.welcome.nameLabel);
   set('profile-privacy', CONTENT.privacy);
   const steps = document.getElementById('profile-steps');
