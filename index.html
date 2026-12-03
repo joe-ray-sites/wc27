@@ -2480,7 +2480,6 @@ const CONTENT = {
   privacy: 'Everything you write or check off is kept only on this device.',
   credit: 'Scripture quotations are from the World English Bible, which is in the public domain, with the divine name given as “the LORD.”',
   sourceNote: 'The session briefs summarize the weekend’s teaching for the crew’s preparation and prayer. The teaching belongs to its speakers.',
-  recordedNote: 'These briefs were drawn from recordings of the sessions, so some details in the room may differ this time.',
   lineNote: 'The line to listen for in each brief was checked against a transcript and has not yet been checked against the recording.',
 
   spine: 'The men already have the heart, the name and the Father, and now the hour asks for the rest of them. God gathers a man’s scattered parts into union with himself, teaches him to hear, to risk love and to stand in what Christ has won, and sends him home as a partner among friends.',
@@ -3800,7 +3799,6 @@ const CONTENT = {
     label: 'The Daily Prayer',
     when: 'To start the day',
     short: 'The prayer the leaders ask the crew to pray at the start of every day.',
-    lead: 'The briefings ask the crew to begin every day of the weekend with this prayer. Pray it slowly, and stop where the brackets invite you to name something of your own.',
     paragraphs: [
       'My dear Lord Jesus, I come to you now to be restored in you, renewed in you, to receive your life and your love and all the grace and mercy I so desperately need this day. I honor you as my Lord, and I surrender every aspect and dimension of my life to you. I give you my spirit, soul, and body, my heart, mind, and will. I cover myself with your blood—my spirit, soul, and body, my heart, mind, and will. I ask your Holy Spirit to restore me in you, renew me in you, and lead this time of prayer. In all that I now pray, I stand in total agreement with your Spirit and with all those praying for me by the Spirit of God and by the Spirit of God alone.',
       'Dearest God, holy and victorious Trinity, you alone are worthy of all my worship, my heart’s devotion, all my praise, all my trust, and all the glory of my life. I love you, I worship you, I give myself over to you in my heart’s search for life. You alone are Life, and you have become my life. I renounce all other gods, every idol, and I give to you, God, the place in my heart and in my life that you truly deserve. This is all about you, and not about me. You are the Hero of this story, and I belong to you. I ask your forgiveness for my every sin. Search me, know me, and reveal to me where you are working in my life, and grant to me the grace of your healing and deliverance and a deep and true repentance.',
@@ -4799,7 +4797,7 @@ function renderSessions() {
       }).join('') + '</div>';
   }).join('');
   document.getElementById('sessionsInner').innerHTML = tabHead(t.eyebrow, t.title, t.lead, how) + groups +
-    '<p class="fine">' + txt(CONTENT.recordedNote) + ' ' + txt(CONTENT.lineNote) + '</p>';
+    '<p class="fine">' + txt(CONTENT.lineNote) + '</p>';
 }
 function openHowSession() {
   const h = CONTENT.howSession;
@@ -4868,8 +4866,7 @@ function openSessionPage(id) {
     _block('Write', '<label class="field-label" for="session-note">A few words on what this session stirs in you, and how you want to pray.</label>' +
       '<textarea class="field" id="session-note" data-note="' + s.id + '" data-store="' + s.day + '" placeholder="Whatever stayed with you.">' + esc(st.notes[s.id] || '') + '</textarea>' +
       '<div class="save-status" aria-live="polite"></div>') +
-    '<div class="mo-actions">' + _doneButton(!!st.done[s.id]) + '</div>' +
-    '<p class="fine fine--foot">' + txt(CONTENT.recordedNote) + '</p>';
+    '<div class="mo-actions">' + _doneButton(!!st.done[s.id]) + '</div>';
   document.getElementById('session-body').scrollTop = 0;
   _showOverlay(el, document.getElementById('session-page-back'));
 }
@@ -5005,7 +5002,6 @@ function openDailyPrayer() {
     '<div class="mo-head">' + seal('mj-mark', true) +
       '<div class="guide-eyebrow">' + txt(dp.when) + '</div>' +
       '<h1 class="guide-display" id="session-page-title">' + txt(dp.label) + '</h1></div>' +
-    '<p class="strength">' + txt(dp.lead) + '</p>' +
     '<div class="prayer-text">' + dp.paragraphs.map(function (p) { return '<p>' + txt(p) + '</p>'; }).join('') + '</div>');
 }
 function openConsecration() {
