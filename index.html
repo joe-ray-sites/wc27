@@ -2480,7 +2480,6 @@ const CONTENT = {
   privacy: 'Everything you write or check off is kept only on this device.',
   credit: 'Scripture quotations are from the World English Bible, which is in the public domain, with the divine name given as “the LORD.”',
   sourceNote: 'The session briefs summarize the weekend’s teaching for the crew’s preparation and prayer. The teaching belongs to its speakers.',
-  lineNote: 'The line to listen for in each brief was checked against a transcript and has not yet been checked against the recording.',
 
   spine: 'The men already have the heart, the name and the Father, and now the hour asks for the rest of them. God gathers a man’s scattered parts into union with himself, teaches him to hear, to risk love and to stand in what Christ has won, and sends him home as a partner among friends.',
 
@@ -4796,8 +4795,7 @@ function renderSessions() {
         '</button>';
       }).join('') + '</div>';
   }).join('');
-  document.getElementById('sessionsInner').innerHTML = tabHead(t.eyebrow, t.title, t.lead, how) + groups +
-    '<p class="fine">' + txt(CONTENT.lineNote) + '</p>';
+  document.getElementById('sessionsInner').innerHTML = tabHead(t.eyebrow, t.title, t.lead, how) + groups;
 }
 function openHowSession() {
   const h = CONTENT.howSession;
