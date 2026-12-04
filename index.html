@@ -763,6 +763,7 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   transition: opacity 0.7s ease;
 }
 html.mj-splash #splash { display: flex; }
+html.mj-splash, html.mj-splash body { overflow: hidden; }
 .splash.hide { opacity: 0; pointer-events: none; }
 .splash-stage { position: relative; width: 184px; height: 184px; display: flex; align-items: center; justify-content: center; }
 .splash-mark {
@@ -2026,32 +2027,64 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <div class="splash-title">WorkCrew 2027</div>
 </div>
 <script>
+/* The loading screen plays on the first open of each calendar day, so the day turns over at
+   midnight on the phone's own clock. 'workcrew27-splash-date' holds the day it last played.
+   · A fresh load: the head script has already set html.mj-splash when it is due.
+   · An app that was left open and is brought back (a phone resumes the page, it does not load it
+     again): each time the page becomes visible the date is checked, and the screen plays again
+     when the day has changed. It never starts while the page is in view, so a man reading at
+     midnight is not interrupted; it waits for the next time he comes back. */
 (function () {
   var root = document.documentElement, splash = document.getElementById('splash');
   if (!splash) return;
-  if (!root.classList.contains('mj-splash')) { if (splash.parentNode) splash.parentNode.removeChild(splash); return; }
-  if (root.getAttribute('data-space') === 'wah') { var st = splash.querySelector('.splash-title'); if (st) st.textContent = 'Wild at Heart'; }
-  try { var d = new Date(); localStorage.setItem('workcrew27-splash-date', d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()); } catch (e) {}
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var onboarding = root.classList.contains('mj-onboarding');
-  document.body.style.overflow = 'hidden';
-  // First run lands on the welcome page (opened underneath before the splash fades); later loads land on the app.
-  // While the passcode screen is up the welcome page waits for it (window._wcAfterUnlock, run by the lock script).
-  function land() {
-    if (!(onboarding && typeof openProfilePage === 'function')) return;
-    if (root.classList.contains('mj-locked')) window._wcAfterUnlock = openProfilePage; else openProfilePage();
+  var running = false, timers = [], played = null;   // played: the day it last ran, kept here too in case the device will not save
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function play() {
+    if (running) return;
+    running = true;
+    if (root.getAttribute('data-space') === 'wah') { var st = splash.querySelector('.splash-title'); if (st) st.textContent = 'Wild at Heart'; }
+    played = stamp();
+    try { localStorage.setItem('workcrew27-splash-date', played); } catch (e) {}
+    var a = document.activeElement;                                 // on a replay, nothing typed lands in a field it covers
+    if (a && a !== document.body && a.blur) a.blur();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var onboarding = root.classList.contains('mj-onboarding');
+    splash.classList.remove('hide', 'run', 'burst', 'still');
+    root.classList.add('mj-splash');
+    void splash.offsetWidth;                                        // start the drawing from its first frame
+    // First run lands on the welcome page (opened underneath before the splash fades); later loads land on the app.
+    // While the passcode screen is up the welcome page waits for it (window._wcAfterUnlock, run by the lock script).
+    function land() {
+      if (!(onboarding && typeof openProfilePage === 'function')) return;
+      var pp = document.getElementById('profile-page');
+      if (pp && pp.classList.contains('open')) return;              // a replay over a welcome page that is already up
+      if (root.classList.contains('mj-locked')) window._wcAfterUnlock = openProfilePage; else openProfilePage();
+    }
+    function done() {
+      splash.classList.add('hide');
+      root.classList.remove('mj-splash');
+      timers = [];
+      running = false;
+    }
+    if (reduce) { splash.classList.add('still'); later(function () { land(); done(); }, 1100); return; }
+    splash.classList.add('run');                                    // the shield draws, the sword descends (2.3s)
+    later(function () { splash.classList.add('burst'); }, 2300);    // flare + bloom fills the page
+    later(land, 2850);
+    later(done, 3000);
   }
-  function done() {
-    splash.classList.add('hide');
-    document.body.style.overflow = '';
-    root.classList.remove('mj-splash');
-    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 800);
+  function due() {
+    if (played === stamp()) return false;
+    try { return localStorage.getItem('workcrew27-splash-date') !== stamp(); } catch (e) { return false; }
   }
-  if (reduce) { splash.classList.add('still'); setTimeout(function () { land(); done(); }, 1100); return; }
-  splash.classList.add('run');                                    // the shield draws, the sword descends (2.3s)
-  setTimeout(function () { splash.classList.add('burst'); }, 2300); // flare + bloom fills the page
-  setTimeout(land, 2850);
-  setTimeout(done, 3000);
+  function back() {                                                 // the page has come back into view
+    if (document.visibilityState === 'visible' && !running && due()) play();
+  }
+  // While it plays, no key reaches the app it covers.
+  document.addEventListener('keydown', function (e) { if (running) { e.preventDefault(); e.stopPropagation(); } }, true);
+  if (root.classList.contains('mj-splash')) play();
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
 })();
 </script>
 
@@ -2180,7 +2213,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
       </div>
     </div>
     <div class="home-walk" id="homeBody"></div>
-    <p class="home-foot" id="homeFoot"></p>
+    <p class="home-foot" id="homeFoot" hidden></p>   <!-- Home carries no notes at its foot -->
   </section>
 
   <!-- ── WEEKEND: the days (before, Thursday to Sunday, after), each day's sessions in order, the rules of the weekend, the arc ── -->
@@ -2439,6 +2472,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
      workcrew27-day          the active day (before thu fri sat sun after): the day every tab opens
      workcrew27-day-date     the calendar day on which the active day was last set from the date
      workcrew27-deck / workcrew27-topic   last selection in Pray and Prep
+     workcrew27-sessions-day              the day picked in Sessions (cleared when the event moves on a day)
      workcrew27-rail         desktop rail, '1' open | '0' collapsed
      workcrew27_profile      { names } (the crew man's first name)
      workcrew27_pray         the crew man's own prayer list: { seq, items: [{ id, text, src, done }] }
@@ -2547,7 +2581,7 @@ const CONTENT = {
   tabs: {
     weekend:  { eyebrow: 'February 18–21', title: 'The Weekend', lead: 'Ten sessions over four days at Shepherd of the Ozarks. Choose a day to see what it holds.' },
     sessions: { eyebrow: 'Ten sessions',   title: 'Sessions',    lead: 'A short brief for each session: what the men will hear, where the ground is tender, and how to prepare and pray.' },
-    pray:     { eyebrow: 'Your own list',  title: 'Pray',        lead: 'Keep your own prayer list. Write in the men and the needs you are carrying, add any of the suggestions drawn from the sessions, and check off what you have prayed.' },
+    pray:     { eyebrow: 'Your own list',  title: 'Pray',        lead: 'Keep your own prayer list, for the men and the needs you are carrying.' },
     prep:     { eyebrow: 'Your own heart', title: 'Prep',        lead: 'Each day has a briefing from the leaders of the weekend, a short list to keep, and a few honest lines to write.' }
   },
   walk: [
@@ -3538,7 +3572,7 @@ const CONTENT = {
      streaks. Session suggestions come from sessions[].pray; the starters are extra groups. */
   pray: {
     mine: {
-      title: 'My list',
+      title: 'My Prayer List',
       empty: 'Your list is empty. Write in a man, a need or a prayer of your own, or add from the suggestions below.',
       placeholder: 'A man, a need, or a prayer of your own',
       add: 'Add to my list',
@@ -3684,9 +3718,9 @@ const CONTENT = {
     ],
     days: [
       {
-        day: 'before', n: 0, label: 'Getting Ready', title: 'Before You Arrive',
+        day: 'before', n: 0, label: 'Getting Ready', title: 'A few things to know before you arrive.', plain: true,   // plain: the title is a subtitle, shown under the label and never joined to it
         when: 'The days before the weekend',
-        thesis: 'The leaders name a few things a crew man can settle before he arrives, so that he comes with room in his soul for what God will do.',
+        thesis: 'A few things to know before you arrive.',
         feel: [],
         points: [
           ['Ask for words to hold', 'Ask God before the weekend for a few words to hold on to. Saturday is the day you will go back to them.'],
@@ -4853,7 +4887,7 @@ const CONTENT_WAH = (function (M) {
     pray: {
       eyebrow: "Your own list",
       title: "Pray",
-      lead: "Keep your own prayer list. Write in the men and the needs you are carrying, add any of the suggestions drawn from the sessions, and check off what you have prayed."
+      lead: "Keep your own prayer list, for the men and the needs you are carrying."
     },
     prep: {
       eyebrow: "Your own heart",
@@ -5890,7 +5924,8 @@ function _navRestore(s) {
 function _onPopState(e) {
   if (_navAwait) { _navLanded(); return; }            // our own step back: the screen is already there
   const st = e.state;
-  if (_navHeld() || !st || st.wc !== SPACE || !st.s || typeof st.i !== 'number') {
+  const held = document.documentElement.classList;    // the loading screen is not a hold here: a step taken under it is still followed
+  if (held.contains('mj-onboarding') || held.contains('mj-locked') || !st || st.wc !== SPACE || !st.s || typeof st.i !== 'number') {
     // an entry from the other space, or from before the app kept a history: make it this place
     const other = !!(st && typeof st.wc === 'string' && st.wc !== SPACE);   // the other space's entries are the floor: swipes stop here
     _navI = !other && st && typeof st.i === 'number' && st.i >= 0 ? st.i : 0;
@@ -6039,6 +6074,7 @@ let activeDayId = (function () {
   if (auto && lsGet('workcrew27-day-date') !== stamp) {
     lsSet('workcrew27-day-date', stamp);
     lsSet('workcrew27-day', auto);
+    if (auto !== saved) lsSet('workcrew27-sessions-day', '');   // the event has moved on a day: Sessions opens on it again
     return auto;
   }
   return dayById(saved) ? saved : (auto || 'before');
@@ -6058,7 +6094,7 @@ function syncDayFromDate() {
   if (!auto || lsGet('workcrew27-day-date') === stamp) return;
   if (document.querySelector('.page-overlay.open, .sheet-overlay.open')) return;   // never redraw under an open page; retried when it closes
   lsSet('workcrew27-day-date', stamp);
-  if (auto !== activeDayId) { flushSave(); activeDayId = auto; lsSet('workcrew27-day', auto); renderAll(); }
+  if (auto !== activeDayId) { flushSave(); activeDayId = auto; lsSet('workcrew27-day', auto); lsSet('workcrew27-sessions-day', ''); renderAll(); }   // the event has moved on a day: Sessions opens on it again
   else renderHome();                                  // same day id, new date: the countdown and the "Today" label
 }
 function dayLabel(d) { return d.date ? d.name + ', ' + d.date : (d.long || d.name); }
@@ -6192,10 +6228,13 @@ function _countdown() {
 function renderHome() {
   const day = activeDay(), s = nextSession();
   let now = '';
-  // 0. the crew's own briefing for the day, and on Thursday the consecration
-  const cd = crewDay(day.id), kc = APP.consecration;
-  if (day.id === 'thu') now += _walkCard('mj-s-cross', kc.when, kc.label, kc.short, 'Open the consecration', 'openConsecration()', false);
-  if (cd) now += _walkCard('mj-i-person', crewTag(cd) + ' · ' + cd.when, cd.label + ': ' + cd.title, cd.thesis, cd.n ? 'Open the briefing' : 'Read more', "openBriefPage('" + day.id + "')", false);
+  // 0. the crew's own briefing, and on Thursday the consecration. These follow the calendar, never the
+  //    day he has picked in Prep or what he has marked prepared: before the event it is always the
+  //    "before" entry. A space with no dates (Wild at Heart) has no calendar, so it follows his place.
+  const crewId = dayFromDate() || day.id;
+  const cd = crewDay(crewId), kc = APP.consecration;
+  if (crewId === 'thu') now += _walkCard('mj-s-cross', kc.when, kc.label, kc.short, 'Open the consecration', 'openConsecration()', false);
+  if (cd) now += _walkCard('mj-i-person', crewTag(cd) + ' · ' + cd.when, crewHead(cd), cd.plain ? cd.title : cd.thesis, cd.n ? 'Open the briefing' : 'Read more', "openBriefPage('" + crewId + "')", false);
   // 1. the next brief
   if (s) {
     const started = sessionPool().some(isPrepared);
@@ -6232,7 +6271,6 @@ function renderHome() {
     '<div class="walk-list walk-list--now">' + now + '</div>' + _versePanel(day.verse, 'home-verse') +
     '<div class="eyebrow eyebrow--rule">How to use this app</div>' +
     '<div class="walk-list">' + walk + '</div>';
-  document.getElementById('homeFoot').innerHTML = txt(APP.privacy) + '<br>' + txt(APP.sourceNote) + '<br>' + txt(APP.credit);
 }
 
 /* ═══ Weekend: the days, the timeline, the rules, the arc ════════════════════ */
@@ -6304,25 +6342,50 @@ function renderWeekend() {
 }
 
 /* ═══ Sessions (the raised centre tab): the ten briefs ═══════════════════════ */
+/* Sessions shows one day at a time, chosen from the strip at the top (as Pray does). The pick is
+   remembered ('workcrew27-sessions-day'); until he picks, it is the day he is on, or the day of the
+   next brief to prepare when that day has no sessions. */
+let _sessionsAuto = null;
+function sessionsDay() {
+  const d = lsGet('workcrew27-sessions-day');
+  if (dayById(d)) return d;
+  if (sessionsOf(activeDayId).length) return activeDayId;
+  // the day he is on holds no sessions (before or after the event): open on the next brief to prepare.
+  // The answer is held for this visit, so marking a brief prepared never changes the list under it.
+  if (dayById(_sessionsAuto)) return _sessionsAuto;
+  const n = nextSession();
+  const w = APP.days.filter(function (x) { return sessionsOf(x.id).length; });
+  _sessionsAuto = n ? n.day : (w.length ? w[activeDayId === 'after' ? w.length - 1 : 0].id : activeDayId);
+  return _sessionsAuto;
+}
+function selectSessionsDay(id) {
+  if (!dayById(id)) return;
+  lsSet('workcrew27-sessions-day', id);
+  renderSessions();
+  _revealSelected(document.getElementById('sessionsInner'));
+  _focusEl(document.querySelector('#sessionDays [aria-selected="true"]'));
+}
 function renderSessions() {
-  const t = APP.tabs.sessions;
-  const how = '<button class="btn" type="button" onclick="openHowSession()">' + icon('mj-i-info') + 'How a brief works</button>';
-  const groups = APP.days.map(function (d) {
-    const list = sessionsOf(d.id);
-    return '<div class="eyebrow eyebrow--rule">' + txt(dayLabel(d)) + '</div>' +
-      '<div class="exp-list">' + _crewCards(d.id) + list.map(function (s) {
-        return '<button class="card exp-card exp-card--session" type="button" onclick="openSessionPage(\'' + s.id + '\')">' +
-          '<span class="exp-age" aria-hidden="true">' + pad2(s.n) + '</span>' +
-          '<span class="exp-text">' +
-            '<span class="eyebrow">' + txt(sessionWhen(s)) + '</span>' +
-            '<span class="exp-title">' + txt(s.label) + '</span>' +
-            '<span class="exp-desc">' + txt(s.short) + '</span>' + _speakerLine(s) +
-            (isPrepared(s) ? '<span class="meta exp-meta">Prepared</span>' : '') +
-          '</span>' + icon('mj-i-chevron') +
-        '</button>';
-      }).join('') + '</div>';
-  }).join('');
-  document.getElementById('sessionsInner').innerHTML = tabHead(t.eyebrow, t.title, t.lead, how) + groups;
+  const t = APP.tabs.sessions, cur = sessionsDay(), d = dayById(cur);
+  const tiles = APP.days.map(function (x) {
+    const list = sessionsOf(x.id);
+    return { num: x.short, title: x.name, selected: x.id === cur, call: "selectSessionsDay('" + x.id + "')",
+      meta: !list.length ? 'For the crew' : (list.length === 1 ? 'Session ' + list[0].n : 'Sessions ' + list[0].n + '–' + list[list.length - 1].n) };
+  });
+  const cards = '<div class="eyebrow eyebrow--rule">' + txt(dayLabel(d)) + '</div>' +
+    '<div class="exp-list">' + _crewCards(d.id) + sessionsOf(d.id).map(function (s) {
+      return '<button class="card exp-card exp-card--session" type="button" onclick="openSessionPage(\'' + s.id + '\')">' +
+        '<span class="exp-age" aria-hidden="true">' + pad2(s.n) + '</span>' +
+        '<span class="exp-text">' +
+          '<span class="eyebrow">' + txt(sessionWhen(s)) + '</span>' +
+          '<span class="exp-title">' + txt(s.label) + '</span>' +
+          '<span class="exp-desc">' + txt(s.short) + '</span>' + _speakerLine(s) +
+          (isPrepared(s) ? '<span class="meta exp-meta">Prepared</span>' : '') +
+        '</span>' + icon('mj-i-chevron') +
+      '</button>';
+    }).join('') + '</div>';
+  document.getElementById('sessionsInner').innerHTML = tabHead(t.eyebrow, t.title, t.lead) + pickStrip('sessionDays', UI.units, tiles) +
+    '<div id="sessionDayPanel">' + cards + '</div>';
 }
 function openHowSession() {
   const h = APP.howSession;
@@ -6464,6 +6527,7 @@ function crewDay(id) {
   for (let i = 0; i < list.length; i++) if (list[i].day === id) return list[i];
   return null;
 }
+function crewHead(c) { return c.plain ? c.label : c.label + ': ' + c.title; }   // a card's heading for a crew entry
 function crewTag(c) { return c.n ? 'Crew briefing ' + c.n : 'For the crew'; }
 function _expCard(ic, eyebrow, title, desc, call) {
   return '<button class="card exp-card" type="button" onclick="' + call + '">' +
@@ -6523,7 +6587,7 @@ function openBriefPage(dayId) {
     '<div class="mo-head">' + seal('mj-mark', true) +
       '<div class="guide-eyebrow">' + txt(crewTag(c) + ' · ' + c.when) + '</div>' +
       '<h1 class="guide-display" id="session-page-title">' + txt(c.label) + '</h1>' +
-      '<div class="meta mo-title">' + txt(c.title) + '</div>' +
+      (c.plain ? '' : '<div class="meta mo-title">' + txt(c.title) + '</div>') +   // a plain entry's subtitle is its lead sentence below
       '<span class="chip">From the leaders</span></div>' +
     '<p class="strength">' + txt(c.thesis) + '</p>' +
     (c.feel.length ? _block('What you may be feeling', _points(c.feel)) : '') +
@@ -6564,10 +6628,17 @@ function openConsecration() {
       '<div class="mo-actions"><button class="btn" type="button" onclick="openMyList()">Open my list' + icon('mj-i-forward') + '</button></div>'));
 }
 /* Pray > Consecration: the pattern at a glance, to pray through on site. */
+/* The daily prayer, in full, as the first choice in Pray. */
+function _dailyPanel() {
+  const dp = APP.dailyPrayer;
+  return '<div class="panel"><div class="eyebrow">' + txt(dp.when) + '</div>' +
+      '<h2 class="panel-title">' + txt(dp.label) + '</h2></div>' +
+    '<div class="panel"><div class="prayer-text">' + dp.paragraphs.map(function (p) { return '<p>' + txt(p) + '</p>'; }).join('') + '</div></div>';
+}
 function _consecratePanel() {
   const k = APP.consecration;
   return '<div class="panel"><div class="eyebrow">' + txt(k.when) + '</div>' +
-      '<h2 class="panel-title">' + txt(k.label) + '</h2><p>' + txt(k.thesis) + '</p></div>' +
+      '<h2 class="panel-title">' + txt(k.label) + '</h2></div>' +
     '<div class="acc-list">' + k.movements.map(function (m, i) {
       return '<div class="acc-card open">' +
         '<button class="acc-head" type="button" aria-expanded="true" onclick="toggleAcc(this)">' +
@@ -6589,7 +6660,7 @@ function _crewToday(c) {
   const dp = APP.dailyPrayer;
   return '<div class="exp-list">' + _expCard('mj-i-flame', dp.when, dp.label, dp.short, 'openDailyPrayer()') + '</div>' +
     '<div class="panel"><div class="eyebrow">' + txt(crewTag(c) + ' · ' + c.when) + '</div>' +
-      '<h2 class="panel-title">' + txt(c.label + ': ' + c.title) + '</h2><p>' + txt(c.thesis) + '</p>' + _holdLines(c) +
+      '<h2 class="panel-title">' + txt(crewHead(c)) + '</h2><p>' + txt(c.thesis) + '</p>' + _holdLines(c) +
       '<div class="mo-actions"><button class="btn btn-house" type="button" onclick="openBriefPage(\'' + c.day + '\')">' + (c.n ? 'Open the briefing' : 'Read more') + icon('mj-i-forward') + '</button></div></div>' +
     '<div class="panel panel--flush"><div class="panel-head"><div class="eyebrow">To keep</div>' +
       '<h2 class="panel-title">Your short list</h2></div>' +
@@ -6608,7 +6679,7 @@ function _briefingsView() {
       '<h2 class="panel-title">' + txt(cr.title) + '</h2><p>' + txt(cr.lead) + '</p><p>' + txt(cr.spine) + '</p></div>' +
     '<div class="panel panel--flush"><div class="row-list row-list--first">' + cr.days.map(function (c) {
       return (c.day === 'thu' ? row('', k.label, 'openConsecration()') : '') +
-        row(c.n ? pad2(c.n) : '', c.label + ': ' + c.title, "openBriefPage('" + c.day + "')");
+        row(c.n ? pad2(c.n) : '', crewHead(c), "openBriefPage('" + c.day + "')");
     }).join('') + '</div></div>' +
     '<div class="panel"><div class="eyebrow">How the briefings build</div>' + _terms(cr.arc) + '</div>' +
     '<p class="fine">' + txt(cr.note) + '</p>';
@@ -6620,12 +6691,12 @@ function _briefingsView() {
    as prayed, change its wording and remove it. No counts, no streaks.
    A suggestion is named by its source: 's:<session id>:<k>', 't:<starter id>:<k>' or 'c:k:<k>'
    (the consecration). */
-const PRAY_DECKS = ['mine', 'consecrate', 'before', 'thu', 'fri', 'sat', 'sun', 'after', 'crew'];
+const PRAY_DECKS = ['daily', 'mine', 'consecrate', 'before', 'thu', 'fri', 'sat', 'sun', 'after', 'crew'];
 let _prayEditing = null;
 let _prayDraft = '';                                   // what is typed in "Add a prayer of your own" survives a redraw
 function prayDeck() {
   const d = lsGet('workcrew27-deck');
-  return PRAY_DECKS.indexOf(d) !== -1 ? d : 'mine';
+  return PRAY_DECKS.indexOf(d) !== -1 ? d : 'daily';   // the first choice, until he picks another
 }
 function prayById(id) {
   for (let i = 0; i < prayList.items.length; i++) if (prayList.items[i].id === id) return prayList.items[i];
@@ -6737,7 +6808,7 @@ function _myListPanel() {
   const anyDone = items.some(function (it) { return it.done; });
   return '<div class="panel panel--flush">' +
       '<div class="panel-head"><div class="eyebrow">Yours to shape</div>' +
-      '<h2 class="panel-title">' + txt(m.title) + '</h2><p>' + txt(m.note) + '</p></div>' +
+      '<h2 class="panel-title">' + txt(m.title) + '</h2></div>' +
       '<div class="pray-add"><label class="field-label" for="pray-new">Add a prayer of your own</label>' +
         '<textarea class="field field--low" id="pray-new" rows="2" enterkeyhint="done" placeholder="' + esc(m.placeholder) + '">' + esc(_prayDraft) + '</textarea>' +
         '<button class="btn btn-house" type="button" onclick="addOwnPrayer()">' + txt(m.add) + '</button></div>' +
@@ -6771,7 +6842,7 @@ function _suggestPanel(deck) {
   }).join('');
   return '<div class="panel panel--flush">' +
       '<div class="panel-head"><div class="eyebrow">' + txt(sg.title) + '</div>' +
-      '<h2 class="panel-title">' + txt(title) + '</h2><p>' + txt(sg.lead) + '</p></div>' +
+      '<h2 class="panel-title">' + txt(title) + '</h2></div>' +
       '<div class="pray-list">' + body + '</div>' +
       '<div class="deck-foot"><button class="btn" type="button" onclick="selectDeck(\'mine\')">Open my list' + icon('mj-i-forward') + '</button></div>' +
     '</div>';
@@ -6783,7 +6854,9 @@ function _deckMeta(d) {
 }
 function renderPray() {
   const t = APP.tabs.pray, deck = prayDeck();
-  const tiles = [{ num: 'Mine', title: APP.pray.mine.title, meta: 'Your own', selected: deck === 'mine', call: "selectDeck('mine')" },
+  const dp = APP.dailyPrayer;
+  const tiles = [{ num: 'Daily', title: 'Daily Prayer', meta: dp.when, selected: deck === 'daily', call: "selectDeck('daily')" },
+      { num: 'Mine', title: APP.pray.mine.title, meta: 'Your own', selected: deck === 'mine', call: "selectDeck('mine')" },
       { num: 'First', title: APP.consecration.label, meta: APP.consecration.when, selected: deck === 'consecrate', call: "selectDeck('consecrate')" }]
     .concat(APP.days.map(function (d) {
       return { num: d.short, title: d.name, meta: _deckMeta(d), selected: deck === d.id, call: "selectDeck('" + d.id + "')" };
@@ -6791,7 +6864,7 @@ function renderPray() {
     .concat([{ num: 'Crew', title: 'Crew and team', meta: 'Suggestions', selected: deck === 'crew', call: "selectDeck('crew')" }]);
   document.getElementById('prayInner').innerHTML =
     tabHead(t.eyebrow, t.title, t.lead) + pickStrip('prayDecks', 'Prayer lists', tiles) +
-    '<div id="deckPanel">' + (deck === 'mine' ? _myListPanel() : (deck === 'consecrate' ? _consecratePanel() : _suggestPanel(deck))) + '</div>';
+    '<div id="deckPanel">' + (deck === 'daily' ? _dailyPanel() : deck === 'mine' ? _myListPanel() : (deck === 'consecrate' ? _consecratePanel() : _suggestPanel(deck))) + '</div>';
 }
 function selectDeck(id) {
   if (PRAY_DECKS.indexOf(id) === -1) return;
