@@ -4,7 +4,7 @@
 // (root sw.js and publish/sw.js must stay byte-identical), or installed phones keep the old build.
 // The cache name is internal: never rename the "workcrew27-" prefix, that only orphans caches.
 // Never precache large media or the Download-the-App screenshots (assets/install/).
-const CACHE = 'workcrew27-v24';
+const CACHE = 'workcrew27-v25';
 const PRECACHE = [
   "./",
   "index.html",
@@ -24,7 +24,15 @@ const PRECACHE = [
   "assets/people/jd.webp",
   "assets/people/alex.webp",
   "assets/people/pablo.webp",
-  "assets/people/nick.webp"
+  "assets/people/nick.webp",
+  "assets/wah/hero.webp",
+  "assets/wah/title.webp",
+  "assets/wah/s1.webp",
+  "assets/wah/s2.webp",
+  "assets/wah/s3.webp",
+  "assets/wah/s5.webp",
+  "assets/wah/s7.webp",
+  "assets/wah/s10.webp"
 ];
 // The ONE cross-origin exception. The design's fonts come from Google Fonts; cached here they keep
 // working on a trail with no signal. FONT_CSS must match the <link href> in index.html byte for

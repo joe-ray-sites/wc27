@@ -9,8 +9,12 @@
 (function () {
   try {
     var themes = ['battle', 'adventure', 'beauty', 'son', 'blue', 'earth', 'orange'];
-    var t = localStorage.getItem('workcrew27-theme');
-    document.documentElement.setAttribute('data-theme', themes.indexOf(t) !== -1 ? t : 'adventure');
+    /* Two spaces share this page: WorkCrew 2027 and Wild at Heart ('workcrew27-space' = 'wah').
+       Each keeps its own banner; Wild at Heart starts on the orange camo of its slides. */
+    var wah = localStorage.getItem('workcrew27-space') === 'wah';
+    if (wah) document.documentElement.setAttribute('data-space', 'wah');
+    var t = wah ? localStorage.getItem('workcrew27-wah-theme') : localStorage.getItem('workcrew27-theme');
+    document.documentElement.setAttribute('data-theme', themes.indexOf(t) !== -1 ? t : (wah ? 'orange' : 'adventure'));
     if (localStorage.getItem('workcrew27-mono') === '1') {
       document.documentElement.setAttribute('data-mono', '1');
     }
@@ -1528,6 +1532,16 @@ input.field { min-height: 48px; }
 .mo-title { margin: 0 0 12px; }
 .fine--lead { margin: 0 2px 12px; }
 .fine--foot { margin-top: 26px; text-align: center; }
+/* ── Wild at Heart: the way back on Home, and a session's closing slide ── */
+/* The static markup names WorkCrew 2027. In Wild at Heart it stays unseen until _fillSpace() has rewritten it. */
+html[data-space="wah"]:not(.mj-filled) .app-title, html[data-space="wah"]:not(.mj-filled) .rail-word,
+html[data-space="wah"]:not(.mj-filled) #heroSlideshow, html[data-space="wah"]:not(.mj-filled) .home-hero-content,
+html[data-space="wah"]:not(.mj-filled) .nav-tab[data-section="weekend"] .nav-label { visibility: hidden; }
+.space-return { padding: 0 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.space-return .fine { margin: 0; }
+.slide { margin: 0 0 14px; border-radius: 12px; overflow: hidden; background: var(--mj-chrome); }
+.slide img { display: block; width: 100%; height: auto; }
+.block .slide + .fine--lead { margin-bottom: 10px; }
 .home-note { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); padding: 0 16px 12px; }
 .acc-num { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
 .list-row .chip .ico { width: 16px; height: 16px; color: inherit; }
@@ -2002,6 +2016,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   var root = document.documentElement, splash = document.getElementById('splash');
   if (!splash) return;
   if (!root.classList.contains('mj-splash')) { if (splash.parentNode) splash.parentNode.removeChild(splash); return; }
+  if (root.getAttribute('data-space') === 'wah') { var st = splash.querySelector('.splash-title'); if (st) st.textContent = 'Wild at Heart'; }
   try { var d = new Date(); localStorage.setItem('workcrew27-splash-date', d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()); } catch (e) {}
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var onboarding = root.classList.contains('mj-onboarding');
@@ -2115,7 +2130,8 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   </span>
 </header>
 
-<!-- ── Header menu: Profile (first name) + Theme (opens the full-page banner picker) + Colorblind Mode.
+<!-- ── Header menu: Profile (first name) + Theme (opens the full-page banner picker) + Colorblind Mode
+     + WAH (crosses to Wild at Heart, Part 1 of the series; there it reads "Return to WorkCrew").
      "Download the App" joins these once the app is live (it needs screenshots of the live site). ── -->
 <div class="header-menu" id="headerMenu" role="menu" aria-label="App menu">
   <button class="header-menu-item" id="profileMenuItem" type="button" role="menuitem" aria-haspopup="dialog" onclick="openProfilePage()">
@@ -2126,6 +2142,9 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   </button>
   <button class="header-menu-item" id="monoMenuItem" type="button" role="menuitem" aria-pressed="false" onclick="toggleMono()">
     <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-contrast"/></svg><span class="header-menu-label">Colorblind Mode</span>
+  </button>
+  <button class="header-menu-item" id="spaceMenuItem" type="button" role="menuitem" title="Wild at Heart, Part 1 of the series" onclick="switchSpace()">
+    <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-forward"/></svg><span class="header-menu-label">WAH</span>
   </button>
 </div>
 
@@ -2219,6 +2238,9 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     </button>
     <button class="rail-util" id="railMono" type="button" aria-pressed="false" onclick="railUtil('mono')">
       <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-contrast"/></svg><span class="rail-util-label">Colorblind Mode</span>
+    </button>
+    <button class="rail-util" id="railSpace" type="button" aria-label="WAH" title="Wild at Heart, Part 1 of the series" onclick="railUtil('space')">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-forward"/></svg><span class="rail-util-label">WAH</span>
     </button>
   </div>
 </nav>
@@ -2410,9 +2432,26 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
      workcrew27_d<id>__state    ONE day's data: sessions prepared, session notes, what was written
                                 in that day's preparation, the crew's short list. <id> is a day id
      workcrew27_d<id>__corrupt  raw copy of an unreadable blob, kept so that a parse
-                                failure can never silently destroy what was written */
-function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-function lsSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+                                failure can never silently destroy what was written
+     workcrew27-space        'wah' while the crew man is in Wild at Heart (see Spaces below)
+     workcrew27-space-fresh  '1' for the one load that follows a switch, so it lands on Home
+
+   ═══ SPACES ═════════════════════════════════════════════════════════════════
+   The page holds two spaces with one engine: WorkCrew 2027 (CONTENT) and Wild at Heart
+   (CONTENT_WAH, Part 1 of the series, opened from the menu as "WAH"). The head script reads
+   'workcrew27-space' before first paint and sets <html data-space="wah">; switchSpace() writes
+   the key and reloads, so every tab, page and list is drawn from the other content.
+   In Wild at Heart every key except the SHARED ones is stored with "wah" after the prefix
+   (workcrew27-wah-tab, workcrew27_wah_pray, workcrew27_wah_dthu__state), so the two spaces
+   keep separate notes, prepared marks, prayer lists, banners and places. */
+const SPACE = document.documentElement.getAttribute('data-space') === 'wah' ? 'wah' : 'main';
+const SHARED_KEYS = ['workcrew27-space', 'workcrew27-space-fresh', 'workcrew27-mono', 'workcrew27-onboarded',
+  'workcrew27-splash-date', 'workcrew27-unlocked', 'workcrew27-rail', 'workcrew27_profile'];
+function lsKey(key) {
+  return SPACE === 'wah' && SHARED_KEYS.indexOf(key) === -1 ? String(key).replace(/^(workcrew27)([-_])/, '$1$2wah$2') : key;
+}
+function lsGet(key) { try { return localStorage.getItem(lsKey(key)); } catch (e) { return null; } }
+function lsSet(key, value) { try { localStorage.setItem(lsKey(key), value); return true; } catch (e) { return false; } }
 
 /* ═══ CONTENT: generated from content/content.js by tools/build.py. Edit the words there. ═══ */
 /* WorkCrew 2027 — curated content. This object is the single source of what the app says; the
@@ -3887,6 +3926,1289 @@ const CONTENT = {
   }
 };
 /* ═══ END CONTENT ═══ */
+/* ═══ CONTENT WAH: generated from content/content-wah.js by tools/build.py. Edit the words there. ═══ */
+/* Wild at Heart (WAH) — the content of the app's second space, Part 1 of the retreat series.
+   The app holds two spaces: WorkCrew 2027 (content/content.js, Part 2 of the series) and this one.
+   The build inlines this file after the main content as CONTENT_WAH, and the app script reads
+   whichever space the crew man is in (see "Spaces" in the app script).
+
+   WHERE IT CAME FROM
+     The eleven session briefs and the part pages were written from Joe's outline of the series
+     ("The Masculine Soul Outline") and checked against it. Scripture was fetched and compared.
+     The closing slides are the ones used in the session videos (publish/assets/wah/).
+     Joe chose on 2026-12-03: the sessions are grouped by part with no days or dates, the space is
+     named "Wild at Heart" with "Part 1" as the small line, and the crew's own material (briefings,
+     consecration, daily prayer, rules) is the main app's, used here by reference.
+
+   HOUSE RULES are the ones at the top of content/content.js, with two differences: the series name
+   appears in app.name and app.mark only, and no speaker is named anywhere (people is empty).
+
+   SHAPE
+     The engine is organized around six "days". Here they are the time before the retreat, the four
+     parts (ids thu, fri, sat, sun, kept so that the crew briefings attach to them) and the time
+     afterward. event.start is empty, so nothing follows the calendar.
+     ui holds the few engine strings that differ from the main app.
+*/
+const CONTENT_WAH = (function (M) {
+  const sessions = [
+    {
+      id: "s1",
+      n: 1,
+      day: "thu",
+      slot: "Part One",
+      part: "Orientation",
+      seal: "mj-s-compass",
+      label: "The Masculine Heart",
+      title: "Welcome: Reintroducing You to Your Soul",
+      short: "A man is handed back the masculine heart God gave him.",
+      thesis: "God gave you a warrior’s heart made for battle, adventure and beauty, and his whole project is to recover everything that heart has lost, had stolen or surrendered.",
+      hear: [
+        "The session opens with a welcome that sets a soul’s pace, promises that nothing will be weird or forced, and leads the men to hand their cares to God and give him permission for the journey.",
+        "From Genesis 1 the men hear that they bear God’s image as men, that there is no generic heart or soul, and that a man guards his heart above all else because everyone downstream of him is waiting.",
+        "The speaker names a crisis in which masculine initiation has nearly vanished, and he gives four verbs for what happened to a man’s heart: lost, stolen, assaulted and surrendered.",
+        "Two images of a man are set side by side, one who chooses risk over safety and one who is nice, tidy and passive, and Exodus 15:3 is given as the reason a man carries a warrior’s heart.",
+        "The teaching then walks through a battle to fight, an adventure to live and a beauty to fight for, and it closes on the promise that Jesus came to seek and save all that was lost."
+      ],
+      terms: [
+        ["Battle, adventure, beauty", "The three things the session says every good story contains and every masculine heart is made for: a battle to fight, an adventure to live and a beauty to fight for. The session traces them back to Genesis as evidence of God’s design."],
+        ["Lost, stolen, assaulted, surrendered", "The four verbs the session uses for what has happened to a man’s heart. The last one names a man’s own part in the loss, and it is said without shaming him."],
+        ["Benevolent detachment", "The opening practice of letting go, in which a man casts his cares on God and asks for the grace to be present."],
+        ["All that was lost", "The session’s reading of why the Son of Man came. He came to seek and save everything a man has lost, so restoration, initiation, guidance, healing and freedom are all within reach."]
+      ],
+      room: [
+        "Three film trailers are shown early so the men can feel the pull of battle, adventure and beauty before anyone explains it.",
+        "Three men then speak from their own lives, one on battle, one on adventure and one on beauty.",
+        "In the movie exercise the men list the films they return to and ask what the hero has that calls to them.",
+        "The session ends with two conditions for the weekend, which are technology off and heart open."
+      ],
+      cues: [],
+      care: [
+        "The session states plainly that being male now predicts early death, and one of the three men tells a hard personal story, so some men in the room may be hearing their own history.",
+        "The description of nice, soft and passive men, and the word “surrendered,” may land hard on a man who recognizes himself, and the speaker’s explanation of why so many men are full of rage may do the same.",
+        "Turning technology off asks a man to give up the security of staying informed, and some men will carry that worry quietly through the opening night."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Genesis 1:26–27",
+        why: "The session builds its account of a man’s design on Genesis 1, where the men hear that they bear God’s image and that they bear it as men.",
+        verses: [
+          [26, "God said, “Let us make man in our image, after our likeness: and let them have dominion over the fish of the sea, and over the birds of the sky, and over the livestock, and over all the earth, and over every creeping thing that creeps on the earth.”"],
+          [27, "God created man in his own image. In God’s image he created him; male and female he created them."]
+        ],
+        more: [
+          ["Exodus 15:3", "The session gives this verse, which calls the LORD a man of war, as the reason a man has a warrior’s heart."],
+          ["Luke 19:10", "The session closes on this promise that the Son of Man came to seek and to save that which was lost."]
+        ]
+      },
+      heart: [
+        "Where is your own heart fully alive right now, and where has it gone quiet while you kept working?",
+        "Which of the four verbs, lost, stolen, assaulted or surrendered, best describes what has happened to the part of your heart you miss most?",
+        "What cares do you need to hand to God before you serve, so that you can be present to him and to the men?"
+      ],
+      pray: [
+        "Pray that the men will let go of what they carried in, cast their cares on God and receive the grace to be present.",
+        "Ask God to lower each man’s defenses, so that he believes nothing here will be forced and can move at a soul’s pace.",
+        "Pray that each man will recognize the heart God gave him, made for a battle to fight, an adventure to live and a beauty to fight for.",
+        "Ask the Father to meet with kindness the men who see their own passivity or rage in this session, and to keep shame away from them.",
+        "Pray that the men will keep both conditions of the weekend, with technology off and hearts open, and that they will trust God with everything they have set down."
+      ],
+      practices: [
+        "Benevolent detachment: casting your cares on God and asking for the grace to be present",
+        "A prayer of consecration that gives God permission for the journey",
+        "Listing the films you return to and asking what the hero has that calls to you"
+      ],
+      line: {
+        text: "There is no generic heart, no generic soul",
+        note: "It comes in the teaching on Genesis 1, where the men hear that they bear God’s image as men."
+      },
+      slide: {
+        src: "assets/wah/s1.webp",
+        kind: "quote",
+        alt: "The closing slide of session 1, a quotation set over a canyon wall",
+        lines: ["“The glory of God is man fully alive.”"]
+      }
+    },
+    {
+      id: "s2",
+      n: 2,
+      day: "thu",
+      slot: "Part One",
+      part: "Orientation",
+      seal: "mj-s-compass",
+      label: "The Larger Story",
+      title: "Orientation: A Love Story Set in a World at War",
+      short: "A man’s life makes sense once he sees it inside God’s larger story.",
+      thesis: "Every man is living in a love story set in a universe at war, and his life begins to make sense when he sees it inside that story, which begins in Eden and ends in the restoration of all things.",
+      hear: [
+        "The session opens by asking each man for his full yes, including a break with any agreement that he will only ever get crumbs, and a prayer that tells God the room wants all of it.",
+        "Story is described as the language of the soul, and the speaker explains that in chaos a man grabs for control when what he needs is orientation, the kind of situational awareness a wildfire crew is given before it jumps.",
+        "Most men are said to be reading their lives like a single chapter torn out of a book, so the speaker puts the chapter back by telling the story of God in acts, beginning with John 1 and the fellowship that existed before anything was made.",
+        "The second act is a universe at war, and only then does the human moment arrive in Eden, where image bearers reached for control and chose the wrong tree, and the act continues as the author steps into his own story as Jesus of Nazareth.",
+        "The speaker says the enemy’s cleverest theft is the end of the story, gives the ending back as the restoration of all things on a recreated earth, and sends the men out with two paired sentences about assault and rescue."
+      ],
+      terms: [
+        ["Orientation", "The stated purpose of the session. In uncertainty a man reaches for control, and the better way offered is clarity about where he is and what story he is in."],
+        ["Situational awareness", "The briefing a wildfire crew receives before it jumps: terrain, wind, danger zones and an escape route. The speaker says most men have nothing like it for their own lives."],
+        ["A re-enchanted worldview", "Seeing the world as more than its mechanics, so that a rainbow is more than light and love is more than a hormone. The speaker says modern men are worn down by a flat account of reality."],
+        ["The restoration of all things", "The ending of the story, which the speaker draws from Matthew 19. It is a recreated earth with Eden returned and the tree of life in the city, where a man’s losses are restored."]
+      ],
+      room: [
+        "The session begins with an invitation to play all out and a prayer in which the room tells God that it wants all of what he has for these days.",
+        "Several film scenes carry the teaching, and each is used for a purpose: to show the scale of war, beauty and calling, to picture a fellowship on a shared mission, to show the ancient past and cost of the war, to let a man feel what battle is like, and to show the open gate at the end.",
+        "The speaker explains why film is used at all, saying that a story that works is borrowing from the real one.",
+        "The men leave with two sentences to carry, one about a long, sustained assault on the heart and one about a long, sustained rescue of it."
+      ],
+      cues: [],
+      care: [
+        "The speaker says that trauma fragments a man’s attention, his clarity and his soul, and he pictures a shaken man going over the same few seconds again and again, which some men will recognize in themselves.",
+        "The teaching on the ending speaks directly to loss, through a story from the speaker’s own life and the promise that nothing is lost, so men who are grieving may need quiet and prayer afterward.",
+        "The session also mentions deaths of despair, and some men present may have lost someone that way or come close to it themselves."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "John 1:1–4",
+        why: "The speaker says the story begins here, before Genesis 1, with a relational core at the heart of all reality, and the rest of the session is told from this starting point.",
+        verses: [
+          [1, "In the beginning was the Word, and the Word was with God, and the Word was God."],
+          [2, "The same was in the beginning with God."],
+          [3, "All things were made through him. Without him was not anything made that has been made."],
+          [4, "In him was life, and the life was the light of men."]
+        ],
+        more: [
+          ["Matthew 19:28–29", "The passage the speaker draws on for the restoration of all things, which this translation calls “the regeneration,” along with the promise that what a man has left behind is repaid one hundred times."],
+          ["Proverbs 4:23", "The instruction to keep the heart with all diligence, recalled from the first session as something nobody ever told most men to do."],
+          ["Luke 4:18–19", "Jesus reads the words of Isaiah 61 aloud, and the session describes his mission as healing fragmented humanity and breaking the powers of darkness."]
+        ]
+      },
+      heart: [
+        "Where are you reaching for control this weekend, and what would it look like to ask God for clarity about where you are in his story?",
+        "Which part of your own life have you been reading as a chapter torn out of the book, and how does it look when you set it back inside a story of assault and rescue?",
+        "The session says the road back is wholeheartedness, so what loss or small story is still keeping your heart divided?"
+      ],
+      pray: [
+        "Pray that each man will give God his full yes and break any agreement that he will only ever receive crumbs.",
+        "Ask the Father to give the men orientation, so that the grip of fear and control loosens and they can see where they are standing.",
+        "Pray that the men will hear that their story starts in Eden as image bearers, and that sin, though real, is a lesser word about them than the image they bear.",
+        "Ask Jesus to meet the men who are carrying heavy losses with the promise of the restoration of all things, and to give them hope that nothing is lost.",
+        "Pray that each man will come to see both the long assault on his heart and the long rescue of it, and will recognize the One who made him and loves him."
+      ],
+      practices: [
+        "Giving God a full yes and breaking the agreement that you only get crumbs",
+        "Reading your life inside the larger story, from Eden to the restoration of all things",
+        "The two sentences: a long, sustained assault and a long, sustained rescue"
+      ],
+      line: {
+        text: "The world is at war; the human heart is the prize",
+        note: "Said late in the third act, after the speaker describes Jesus stepping into the story as its author."
+      },
+      slide: {
+        src: "assets/wah/s2.webp",
+        kind: "quote",
+        alt: "The closing slide of session 2, a sentence set over a canyon wall",
+        lines: ["The greatest thing you could do for the world is become a wholehearted man."]
+      }
+    },
+    {
+      id: "s3",
+      n: 3,
+      day: "fri",
+      slot: "Part Two",
+      part: "Diagnosis",
+      seal: "mj-s-glass",
+      label: "The Poser",
+      title: "The Poser: What Went Wrong",
+      short: "Every man hides behind a fig leaf, and freedom begins when the pose is seen.",
+      thesis: "Every man hides behind a fig leaf because he fears the answer to “Do I have what it takes?”, and the first step out of false masculinity is to let the pose be seen, owned and named.",
+      hear: [
+        "The session opens with the promise of Isaiah 61, healing for the brokenhearted and freedom for the captives, and asks why men who are offered so much life still live with fear, resignation and a God who feels distant.",
+        "A film scene shows two men who model two counterfeits of masculinity, the macho pose that inflates a man and the resigned pose in which he has checked out, and the speaker says that neither one is masculinity.",
+        "The speaker pictures a man as an iceberg, with a tenth above the surface saying “I’m fine” and nine tenths below it, and he says that principles for managing behavior never reach the part underneath.",
+        "Beneath it all is the question every man asks daily and first asked as a boy, “Do I have what it takes?”, and because life usually answers no, a man either medicates or fakes it.",
+        "The speaker traces the pose to Genesis 3, where Adam stood by and did nothing, then hid behind a fig leaf, and he says that discovering the pose is where the journey to true masculinity begins."
+      ],
+      terms: [
+        ["The poser", "The presented self a man builds to look confident over a hollow center. It begins in boyhood, out of a desperate need for validation."],
+        ["The fig leaf", "Whatever a man hides behind, as Adam did in the garden. The speaker lists hobbies, wealth, work, power, manipulation, perfection, performance and significance among its many kinds."],
+        ["The question", "“Do I have what it takes?” Every man asks it daily, he first asked it as a boy, and life has usually answered no."],
+        ["The iceberg", "The picture of a man with a tenth showing above the surface and nine tenths below, where anxiety, anger, fear, envy, despair and unbelief live."]
+      ],
+      room: [
+        "A film scene shows the macho pose and the resigned pose in two men, and a later film scene shows a poser being exposed.",
+        "The speaker tells a hard personal story, and three men then tell stories of their own in which they expose their own fig leaves.",
+        "The session ends without offering a solution, and the men are given four questions: how do I pose, how would others say I pose, what do I hope they would say, and what do I fear they would say.",
+        "Silence follows, and the men are told to take the questions to God before they take them to anyone else."
+      ],
+      cues: [],
+      care: [
+        "This session aims at being seen and leaves the repair for later, so some men will walk out feeling exposed and may need quiet more than conversation.",
+        "The question of whether a man has what it takes reaches men who have heard no all their lives, and the talk of medicating will land on men who escape through drink, drugs or a screen.",
+        "The stories are hard personal ones, and the word about sanctified posing may unsettle driven men who have been rewarded with leadership."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Genesis 3:7–10",
+        why: "This is the passage the session traces the pose back to. The man and the woman cover themselves with fig leaves, God asks “Where are you?”, and Adam answers that he was afraid and hid.",
+        verses: [
+          [7, "Their eyes were opened, and they both knew that they were naked. They sewed fig leaves together, and made coverings for themselves."],
+          [8, "They heard the LORD God’s voice walking in the garden in the cool of the day, and the man and his wife hid themselves from the presence of the LORD God among the trees of the garden."],
+          [9, "The LORD God called to the man, and said to him, “Where are you?”"],
+          [10, "The man said, “I heard your voice in the garden, and I was afraid, because I was naked; so I hid myself.”"]
+        ],
+        more: [
+          ["Isaiah 61:1", "The promise the session opens with, healing for the brokenhearted and freedom for the captives."],
+          ["Luke 16:15", "Men justify themselves before others, and God knows the heart."],
+          ["Matthew 23:27", "The picture of whitened tombs, beautiful on the outside with bones within."]
+        ]
+      },
+      heart: [
+        "How do you see yourself posing, and does serving on this crew ever become one of your fig leaves?",
+        "How would the people closest to you describe the way you pose, and what do you hope they would say?",
+        "What do you fear they would say, and will you take that answer to God before you take it to anyone else?"
+      ],
+      pray: [
+        "Pray that each man will see his own pose clearly and will have the courage to own it and confess it.",
+        "Ask the Father to meet every man who has heard no to the question of whether he has what it takes.",
+        "Pray that the men who medicate their pain will stop running and will let God find them where they are hiding.",
+        "Ask God to give the men honest friends and wise counsel, men who will look at them fresh.",
+        "Pray that the men will keep the silence at the end and bring the four questions to God first."
+      ],
+      practices: [
+        "The four questions about the pose",
+        "Taking the questions to God in silence before anyone else",
+        "Seeing the pose, owning it and confessing it"
+      ],
+      line: {
+        text: "Do I have what it takes?",
+        note: "It comes after the picture of the iceberg, as the question every man asks daily and first asked as a boy."
+      },
+      slide: {
+        src: "assets/wah/s3.webp",
+        kind: "questions",
+        alt: "The closing slide of session 3, four questions set over a canyon wall",
+        lines: ["How do you see yourself posing?", "How would others describe you?", "What do you hope they would say?", "What do you fear they would say?"]
+      }
+    },
+    {
+      id: "s4",
+      n: 4,
+      day: "fri",
+      slot: "Part Two",
+      part: "Diagnosis",
+      seal: "mj-s-dove",
+      label: "The Wound",
+      title: "The Wound: Belovedness and Validation",
+      short: "Beneath a man’s pose is a wounded boy, and God is pursuing him there.",
+      thesis: "Beneath every posing man is a boy who never received the two things he needed, to hear that he is adored and that he has what it takes, and healing begins when he gives God access to that wound and stops managing its symptoms.",
+      hear: [
+        "The session goes beneath the pose named in the session before and asks the next question, which is why a man chose that pose and who taught him what was welcome and what had to be hidden.",
+        "Every boy’s heart needs two things, belovedness and validation, which the speaker puts as “I adore you” and “you have what it takes,” and the Father spoke both aloud over Jesus at the Jordan.",
+        "These two things are meant to reach a boy a thousand times as he grows, through time, attention and tests he can win as well as through words, with a father and a mother each carrying a part.",
+        "A wound brings a message with it, and because the message arrived with pain it feels true, hardens the pose into a way of surviving, and often shows up as an addiction that is medicating the hurt.",
+        "God pursues a man relentlessly and keeps knocking through whatever surfaces in his life, and the shattered heart is healed through union with Christ once the man gives him access."
+      ],
+      terms: [
+        ["Belovedness", "The first thing every boy’s heart needs, the settled knowledge that he is adored and worth a parent’s time, attention and nurture."],
+        ["Validation", "The second thing every boy’s heart needs, the word that he has what it takes and can handle whatever his life brings."],
+        ["The arrows and their message", "The arrows are the wounds a man received, and the message is what those wounds told him about himself. Looking across a life usually shows one theme, such as abandonment, silence, betrayal or being used."],
+        ["The shattered heart", "The speaker’s reading of the brokenhearted in Isaiah 61, where harm fragments the soul into parts of different ages. The soul is healed through union with Christ."]
+      ],
+      room: [
+        "Men who came as father and son are asked to sit three chairs apart, which gives each man room for where the session is going.",
+        "A film story introduces a successful, hard man and then goes back into his boyhood, so that the room’s view of him changes once his story is known, and a later film scene shows someone who refuses to let a wounded man keep dodging.",
+        "A speaker tells a hard story from his own life, and the men are asked to reflect on what their father and mother told them about belovedness and validation.",
+        "The session ends with a guided prayer that gives God permission and access, names and renounces vows and agreements, and offers forgiveness, and the men then go into an hour of silence with him."
+      ],
+      cues: [],
+      care: [
+        "This session touches what a man did or did not receive from his father and mother, and some men will be sitting a few chairs away from their own father or son while they face it.",
+        "The teaching on addiction as medication and the call to forgive parents, others and, for some, themselves may reach places a man has minimized or denied for years.",
+        "The guided prayer leads straight into an hour of silence with God, so the men will need quiet around them and the crew’s prayer through that hour."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Matthew 3:16–17",
+        why: "The baptism of Jesus is the session’s central passage, because the Father speaks belovedness and validation aloud over his Son, and the speaker reasons that every man needs to hear what Jesus needed to hear.",
+        verses: [
+          [16, "Jesus, when he was baptized, went up directly from the water: and behold, the heavens were opened to him. He saw the Spirit of God descending as a dove, and coming on him."],
+          [17, "Behold, a voice out of the heavens said, “This is my beloved Son, with whom I am well pleased.”"]
+        ],
+        more: [
+          ["Isaiah 61:1", "The promise to bind up the brokenhearted, which the speaker reads as the shattered heart that Jesus came to heal."],
+          ["Revelation 3:20", "The speaker applies the knock at the door to believers, as a picture of Jesus continuing to seek access to a man’s heart."]
+        ]
+      },
+      heart: [
+        "What did your father and your mother tell you, in words or without them, about whether you were adored and whether you have what it takes?",
+        "When you look across the wounds of your life, what theme do you find, and what message did it leave you believing about yourself?",
+        "Where are you still minimizing or denying a wound, and would you give Jesus permission to come to that younger place in you?"
+      ],
+      pray: [
+        "Pray that each man will hear the Father say over him what he said over Jesus at the Jordan, that he is a beloved son in whom the Father is pleased.",
+        "Ask the Holy Spirit to show each man the theme that runs through his wounds and the message those wounds left in him.",
+        "Pray that the men who minimize or deny what happened to them will find the courage to acknowledge the wound so that it can be healed.",
+        "Ask Jesus to come to the younger places where these men are hiding, and pray that each man will give him permission and access.",
+        "Pray for grace to renounce old vows and agreements and to forgive fathers, mothers, others and themselves, and ask God to guard the hour of silence."
+      ],
+      practices: [
+        "The prayer of permission and access, asking Jesus to bring light to the wound",
+        "Naming and renouncing vows and agreements",
+        "Forgiveness of parents, of others and of yourself"
+      ],
+      line: {
+        text: "An unacknowledged wound is a wound that cannot be healed.",
+        note: "It closes the part of the session on how men mishandle the heart by minimizing, denying or embracing the message of a wound."
+      }
+    },
+    {
+      id: "s5",
+      n: 5,
+      day: "fri",
+      slot: "Part Two",
+      part: "Diagnosis",
+      seal: "mj-s-key",
+      label: "The Yellow Passport",
+      title: "The Yellow Passport: Who Am I Meant to Become?",
+      short: "A man lays down the false names he carries and asks God for his true one.",
+      thesis: "Every man leaves his story carrying a yellow passport written by his wounds and his vows, and restoration means letting God take that document and give him the name God had for him before the world touched him.",
+      hear: [
+        "The session turns a corner from the first four, and after the work of looking at the poser and the wound the men are asked a new question: “who could I become?”",
+        "The battle for a man’s soul is described as a battle for his identity, because his true identity is the image of God expressed uniquely in him, and that image is what the enemy targets.",
+        "The picture of the iceberg gains a floor, with behavior above the water, motive beneath it and identity at the bottom, so that a man acts in line with what he believes about who he is.",
+        "Every man is said to carry a yellow passport of false names such as “unlovable,” “disappointment” or “invisible,” written by the message of his wounds and by the vows he made.",
+        "Scripture is then read as God’s own word about who a man is, and the men are urged to ask God for their true name and to stay with the question when the first answer is silence."
+      ],
+      terms: [
+        ["The yellow passport", "The session’s picture of the false names a man carries into every room. It was written by the message of his wounds and by the vows he made, and he behaves according to what it says."],
+        ["The true name", "The name God has for a man, pictured in Revelation 2:17 as a new name on a white stone. Only God can give it, and he wants to."],
+        ["Identity at the bottom", "The lowest level of the iceberg, beneath behavior and motive. It is what a man believes about himself, and his actions follow it."],
+        ["Stay with the question", "The counsel given to a man who asks God for his name and hears nothing at first. He keeps asking and keeps listening."]
+      ],
+      room: [
+        "Early in the session the speaker prays a prayer of release that asks the men to stop striving and trying to figure things out, and simply to receive.",
+        "A film scene sets two men face to face in an arena, where one has every outward advantage and still asks the crowd who he is, and the other has lost everything and still knows his name.",
+        "The story of a released prisoner who carries a yellow passport, and of a bishop who ransoms him and gives him back to God, supplies the central picture, and a long story from the speaker’s own life follows it through.",
+        "The session ends with two pieces of paper, a yellow one for the names written on a man’s passport and a white one for the question “God, who do you say I am?” The men are encouraged to bring both into the light with a friend, and a fire is there for any man who wants it."
+      ],
+      cues: [],
+      care: [
+        "The false names read aloud in this session are heavy ones, including “unlovable,” “unforgivable,” “abandoned” and “forever alone,” and a man may hear his own name said out loud for the first time.",
+        "The speaker tells a hard personal story, and it is likely to reach men who carry similar stories from their own homes.",
+        "Some men will ask God for a name and hear only silence, and the speaker names the fear of that moment, so those men may need quiet and prayer more than conversation."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Revelation 2:17",
+        why: "This is the promise the session leans on when it turns from the false names to the true one. It gives the picture of the white stone and of a new name known only to the man who receives it, which is why the second piece of paper is white.",
+        verses: [
+          [17, "He who has an ear, let him hear what the Spirit says to the assemblies. To him who overcomes, to him I will give of the hidden manna, and I will give him a white stone, and on the stone a new name written, which no one knows but he who receives it."]
+        ],
+        more: [
+          ["Ephesians 2:10", "The speaker reads this as God calling a man his masterpiece, where the World English Bible says “workmanship.”"],
+          ["Jeremiah 1:5", "God knew a man and set him apart before the womb, which is to say before any of the damage."],
+          ["Isaiah 62:2", "A new name is promised that comes straight from the mouth of God."],
+          ["Philippians 4:12–13", "The apostle, trained through fullness and hunger, stands as a man with nothing to prove and nothing to fear."]
+        ]
+      },
+      heart: [
+        "What names are written in your own yellow passport, and which of them do you still treat as simply true about you?",
+        "Where does the way you serve this weekend flow from one of those names, such as a need to be useful, liked or impressive?",
+        "Have you asked the Father for your true name, and are you willing to stay with the question if the first answer is silence?"
+      ],
+      pray: [
+        "Pray that each man will stop striving as the session turns this corner and will come ready to receive.",
+        "Ask the Holy Spirit to show each man the names written on his yellow passport and where the message of his wounds and his own vows wrote them.",
+        "Pray that the men will let God take that document from them and will renounce the false names they have lived by.",
+        "Ask the Father to speak a true name to each man, and to give the men who hear only silence the patience to stay with the question.",
+        "Pray that the men will have the courage to bring both pieces of paper into the light with a friend, so that shame loses its hold."
+      ],
+      practices: [
+        "The two pieces of paper: yellow for the false names, white for “God, who do you say I am?”",
+        "Staying with the question when God seems silent",
+        "Bringing a false name into the light with a friend"
+      ],
+      line: {
+        text: "stay with the question",
+        note: "It is the counsel the speaker received when he first asked God for his name and heard only silence."
+      },
+      slide: {
+        src: "assets/wah/s5.webp",
+        kind: "questions",
+        alt: "The closing slide of session 5, two questions to ask the Father",
+        lines: ["Father, what names are written in my Yellow Passport?", "Father, what is my True Name?"]
+      }
+    },
+    {
+      id: "s6",
+      n: 6,
+      day: "sat",
+      slot: "Part Three",
+      part: "Training",
+      seal: "mj-s-sword",
+      label: "The Warrior",
+      title: "Learning to Be a Warrior: Agreements and Spiritual Warfare",
+      short: "A man learns to name and break the agreements he has made with the enemy.",
+      thesis: "Masculine maturity means accepting the story that is actually true, a love story set in a savage war, and learning to name and break the agreements that have given the enemy a legal claim on a man’s heart.",
+      hear: [
+        "Worship has been held back until this session so that the men would meet God without slipping into a religious mode, and the speaker then presents Jesus as the Gospels show him, with humor, ferocity and scandalous freedom.",
+        "There is the story a man wants to be true and the story that is true, and masculine maturity is described as accepting the true one and rising to it.",
+        "The picture a man chooses for the Christian life frames his expectations and his disappointments, and the speaker points out that the Psalms speak of green pastures once and of war more than a hundred times.",
+        "Agreements are named as the first level of spiritual warfare: the enemy offers a thought against God or against the man and seeks the man’s agreement with it, and that agreement becomes the grid through which he reads everything afterward.",
+        "Mishandled pain and buried anger give the enemy a foothold, so a man needs both a healed heart and freedom, and he is called to submit to God, resist, take back lost ground and then help others do the same."
+      ],
+      terms: [
+        ["Agreement", "A man’s consent to a thought the enemy has offered about God or about himself. Once it is made it becomes his interpretive grid, and it often feels like a plain fact because it fits his wound."],
+        ["Legal claim", "The speaker draws on a Greek word in 1 Peter 5, antidikos, meaning one who seeks a legal claim. Making an agreement grants the claim, and renouncing the agreement revokes it."],
+        ["The story that is true", "The love story set in a war that a man was born into, as distinct from the comfortable story he would prefer, in which life is about his own happiness."],
+        ["Submit, then resist", "The order given in James 4:7. Repentance removes the enemy’s claim, and resistance then sends him away from ground he has been occupying."]
+      ],
+      room: [
+        "The session opens with worship, and the men are told they may sit or stand as long as they do not stay passive.",
+        "A film scene shows a good man with a good heart who is repeatedly talked out of his courage by a voice that uses confusion, fear and intimidation until compromise sounds noble.",
+        "Near the end the men are led in a guided prayer that asks the Holy Spirit to reveal agreements about themselves, about life, about love and about God, and they renounce those agreements by name before anything feels different.",
+        "The prayer finishes with the whole room together renouncing and banishing chaos, hatred and death."
+      ],
+      cues: [],
+      care: [
+        "Several hard personal stories are told in this session, and they touch fatherhood, marriage and harsh words a man has carried for decades, so men with pain in those places may need quiet afterward.",
+        "The teaching on family lines names patterns such as recurring divorce and recurring rage, and a man who recognizes his own family in that may feel the weight of it.",
+        "Some men will find during the prayer that they have long agreed with thoughts such as “I can’t hear God” or “Things will never get better,” and because they are asked to renounce these before anything feels different, they will need prayer and patience."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "1 Peter 5:8–9",
+        why: "This is the passage the session leans on for its picture of the enemy as a lion seeking to devour, for the Greek word that the speaker explains as one seeking a legal claim, and for the command to resist, which the World English Bible gives as “withstand.”",
+        verses: [
+          [8, "Be sober and self-controlled. Be watchful. Your adversary, the devil, walks around like a roaring lion, seeking whom he may devour."],
+          [9, "Withstand him steadfast in your faith, knowing that your brothers who are in the world are undergoing the same sufferings."]
+        ],
+        more: [
+          ["James 4:7", "The order the speaker gives for taking ground back, which is to submit to God first and then resist."],
+          ["Ephesians 4:26–27", "Used to explain how anger that is buried or mishandled gives the devil a foothold."],
+          ["Isaiah 61:1", "Joins the two halves of the cure, the healing of the broken heart and the freeing of the captive."]
+        ]
+      },
+      heart: [
+        "Which picture of the Christian life have you been living by, and how has it shaped your disappointments with God?",
+        "What do you say to yourself when you blow it, and whose voice does that sentence really sound like?",
+        "Where have you taken a thought about God, about yourself or about someone you love as simple fact, and would you ask the Holy Spirit whether it is an agreement?"
+      ],
+      pray: [
+        "Pray that the men will see Jesus as he actually is in the Gospels and will want union with him.",
+        "Ask the Father to give each man the courage to accept the story that is true and to rise to it.",
+        "Ask the Holy Spirit to reveal the agreements each man has made about himself, about life, about love and about God, especially the ones that feel like facts.",
+        "Pray that the men will renounce those agreements by name before anything feels different, and that every claim the enemy has held on them will be revoked.",
+        "Pray for healing of the broken heart and freedom for the captive together, and ask that the men who take back lost ground will go on to help others do the same."
+      ],
+      practices: [
+        "Asking the Holy Spirit to reveal agreements about myself, life, love and God",
+        "Renouncing an agreement by name",
+        "Submit, then resist (James 4:7)"
+      ],
+      line: {
+        text: "You are not thrown by war when you know you were born into one",
+        note: "It comes as the speaker works through Psalm 91 and the picture a man chooses for the Christian life."
+      }
+    },
+    {
+      id: "s7",
+      n: 7,
+      day: "sat",
+      slot: "Part Three",
+      part: "Training",
+      seal: "mj-s-compass",
+      label: "The Adventurer",
+      title: "Learning to Live an Adventure: Dangerous for Good",
+      short: "Adventure forms a man, and the risk worth taking is the one spent on love.",
+      thesis: "God rigged the world for adventure in order to initiate the masculine heart, and a man’s risk is measured by its direction: casual adventure feeds his soul, crucial adventure forms it, and epic adventure spends it on people.",
+      hear: [
+        "Adventure is described as core to the masculine heart, an invitation from God into risk and uncertainty that tests a man with adversity, fear and failure and so becomes part of his initiation.",
+        "A long, funny and increasingly grim boyhood story leads to the diagnosis of “an unfathered assessment of risk,” a right appetite that no one was there to shape, and to its correction in a name and a story to spend it in: “dangerous for good.”",
+        "Casual adventure is soul care that a man needs at every age, while crucial adventure is a larger undertaking with real stakes and an uncertain outcome, and some crucial adventures choose the man.",
+        "Epic adventure is a story larger than the man himself, marked by unconditional love given or received, and it is available to every man every day, with the reminder that perfect love drives out fear and so frees a man for the greatest risks.",
+        "One man tells a hard personal story to show that a man can hide behind the very adventure he is best at, and the remedy he was given is to “delight in what they delight in.”"
+      ],
+      terms: [
+        ["Dangerous for good", "The phrase that anchors the session. It describes a man whose appetite for risk has been given a name and a story to be spent in, as opposed to risk that is real and lives in no story at all, which the session calls dangerous for nothing."],
+        ["Casual adventure", "Something personal that is good for the heart on its own terms and asks on a small scale whether a man has what it takes. It is soul care, it changes over a lifetime, and it should be within reach at any age."],
+        ["Crucial adventure", "A larger undertaking with greater risk and an uncertain outcome, which asks for more faith in himself and in God. Some are chosen, and some choose the man."],
+        ["Epic adventure", "A story larger than yourself, with unconditional love given or received and heroic risk. The session calls it the way the kingdom advances, and it is open to every man on an ordinary day."]
+      ],
+      room: [
+        "The session opens with a long boyhood story that draws laughter and then turns serious when the speaker counts what that kind of risk has cost him.",
+        "The emotional center is a hard personal story told by one man.",
+        "Near the close, a film scene shows a man who has found his wound choosing to risk love toward the people in his life.",
+        "The session ends with three questions: what a man’s casual adventures are, whether his risks are dangerous for nothing or dangerous for good, and where he can find epic adventure by risking love."
+      ],
+      cues: [],
+      care: [
+        "The diagnosis of an unfathered appetite for risk reaches back to the father wound, and men who had no one to guide them, or who see that they have handed the same lack down to their own sons, may feel that keenly.",
+        "The speaker tells a hard personal story, so men who live with a hardship they never chose may be stirred and need quiet.",
+        "The sharpest turn is aimed at men who believe they already have adventure handled, and a man who realizes he has been using it to stay away from his wife and children may leave the room sober and in need of prayer."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "John 15:12–13",
+        why: "The session defines epic adventure as risk spent on love, and it points to Jesus’ words about laying down a life for a friend.",
+        verses: [
+          [12, "This is my commandment, that you love one another, even as I have loved you."],
+          [13, "Greater love has no one than this, that someone lay down his life for his friends."]
+        ],
+        more: [
+          ["1 John 4:18", "Perfect love casts out fear, which the session takes to mean that love frees a man to take the greatest risks."],
+          ["Judges 6:12", "The verse the speaker ties to the name “dangerous for good,” where the LORD’s angel greets a man as a mighty man of valor."]
+        ]
+      },
+      heart: [
+        "What casual adventures have fed your soul over the years, and which one do you need to go back and pick up?",
+        "Are the risks you are taking right now dangerous for nothing or dangerous for good, and which crucial adventures did you choose and which chose you?",
+        "Where could you risk love this weekend and at home, and is there a good thing in your life that you have been hiding behind?"
+      ],
+      pray: [
+        "Pray that each man will hear adventure as God’s invitation to him and will receive his appetite for risk as something God placed in his heart.",
+        "Ask the Father to meet the men whose appetite for risk was never fathered, and to give them wisdom, a name and a story worth spending their strength in.",
+        "Pray that men will name the casual adventures that care for their souls and take up again the ones they have laid down.",
+        "Ask God to comfort the men living through a hard adventure they never chose, and to deepen their union with him in the middle of it.",
+        "Pray that men who have been hiding behind a good thing will see it honestly, turn toward their wives and children, and risk love by delighting in what they delight in."
+      ],
+      practices: [
+        "The three questions: my casual adventures, my risks, and where I can risk love",
+        "Naming the crucial adventures I chose and the ones that chose me",
+        "Delighting in what they delight in"
+      ],
+      line: {
+        text: "When a man becomes who he was made to be, every day is adventure.",
+        note: "It is the organizing thesis of the session, given after the opening boyhood story and before the three kinds of adventure."
+      },
+      slide: {
+        src: "assets/wah/s7.webp",
+        kind: "questions",
+        alt: "The closing slide of session 7, three questions set over a canyon wall",
+        lines: ["What are my Casual Adventures that are my soul care?", "Are the risks I am taking dangerous for nothing or dangerous for good?", "Where in my life can I find epic adventure by risking love?"]
+      }
+    },
+    {
+      id: "s8",
+      n: 8,
+      day: "sat",
+      slot: "Part Three",
+      part: "Training",
+      seal: "mj-s-flame",
+      label: "The Lover, I",
+      title: "Learning to Be a Lover, Part One: Taking Back the Terrain",
+      short: "A man takes back his own heart before he moves toward a woman.",
+      thesis: "A man cannot love a woman well while he is still asking her to tell him who he is, so the lover’s heart is recovered by taking the report card back, consecrating his sexuality to Christ, and reclaiming the terrain he surrendered in the story of his love and desire.",
+      hear: [
+        "The session opens the subject of love, beauty and sexuality by reading the Song of Songs plainly, as evidence that God placed desire in the middle of the Bible and keeps sexuality inside his plan of redemption.",
+        "A film scene shows a man who rehearses romance as a performance, and the speaker calls him a consumer, explaining that the less healed and validated a man is, the more he poses and the more he takes his questions to a woman.",
+        "The big lie is named as “she is the answer to your questions,” and the speaker says that men who handed a woman the report card on their manhood end up afraid at home, so the remedy is to take the report card back and bring her a strength received from God.",
+        "A correction follows for men who were taught that the heart is wicked: Ezekiel 36, Acts 15 and the parable of the sower describe a new heart that is purified by faith, and a man who believes he is fundamentally lustful will live from that belief.",
+        "Genesis 3 is read again to show Adam choosing Eve over God, a choice men repeat in the glance and the fantasy at the cost of their strength, and the teaching on soul ties and a film scene of a wounded man barely turning away lead into the closing work of consecration."
+      ],
+      terms: [
+        ["The consumer", "The speaker’s word for a man who performs being a lover in order to get something for himself. His effort has little to do with her heart or even with his own."],
+        ["The big lie", "The belief that a woman is the answer to a man’s questions about himself, which makes her the verdict on his masculinity."],
+        ["The report card", "The session’s picture of a man’s validation. A man who has handed it to a woman lives afraid of her, and he is told to take it back because his strength comes from God."],
+        ["Soul ties", "The profound bonds formed by intimate encounters, pictured as two pages glued together that cannot be pulled apart whole. They are severed at the cross."]
+      ],
+      room: [
+        "The Song of Songs is read aloud plainly near the start, which sets a frank and unashamed tone before anything difficult is touched.",
+        "Film scenes and advertisements are used along the way to show a man performing romance, to expose the message that a woman is the verdict on a man, and to picture a wounded man who turns from temptation by the smallest margin.",
+        "Before the work begins the men are given reflection questions about what they would reset in their sexual story, what they would ask Jesus to do for them, and what agreements they have made in this terrain.",
+        "The session ends in extended guided work that moves through consecration of the body and sexuality, confession, breaking agreements as they surface, forgiveness given and asked, and the breaking of soul ties."
+      ],
+      cues: [],
+      care: [
+        "This is the most carefully handled session of the retreat, and it asks men to bring their whole sexual story before God, so shame, regret and long-kept secrets are likely to be close to the surface.",
+        "The guided work includes forgiving harm that was done to a man as well as asking forgiveness for harm he caused, and some men may be facing either one for the first time.",
+        "Men who experience same-sex attraction are named as brothers in the same work, and married men may be stirred by hearing how fear of a wife takes hold, so every man deserves quiet and prayer without questions afterward."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Romans 12:1",
+        why: "This is the verse the closing work stands on, where each man is led to present his body and his sexuality to God.",
+        verses: [
+          [1, "Therefore I urge you, brothers, by the mercies of God, to present your bodies a living sacrifice, holy, acceptable to God, which is your spiritual service."]
+        ],
+        more: [
+          ["Ezekiel 36", "The promise of a new heart, which the speaker uses to correct the teaching that a man’s heart is wicked and must be caged."],
+          ["1 John 1:9", "The ground for the confession that forms part of the closing work."],
+          ["Galatians 5:1", "The verse on freedom in Christ that closes the guided work."]
+        ]
+      },
+      heart: [
+        "If you could reset one part of your sexual story, what would it be?",
+        "If Jesus would do one thing for you in love, intimacy and sexuality, what would you ask him for?",
+        "What agreements have you made in this terrain, and to whom have you handed the report card on your manhood?"
+      ],
+      pray: [
+        "Pray that each man will hear this subject without shame and will trust that Jesus includes his sexuality in the redemption he came to bring.",
+        "Ask the Father to answer each man’s questions about himself, so that he can take the report card back from the woman in his life.",
+        "Pray that the men who believe they are fundamentally lustful will receive the truth of the new heart and learn to answer the enemy with “I have a good heart.”",
+        "Ask the Holy Spirit to surface the deep agreements men carry in this terrain and to give them courage to break each one as it comes up.",
+        "Pray that men will consecrate their bodies and their sexuality to Christ, forgive and ask forgiveness, and let the cross sever every soul tie."
+      ],
+      practices: [
+        "Taking the report card back",
+        "Consecrating your sexuality to Christ",
+        "Breaking soul ties at the cross"
+      ],
+      line: {
+        text: "You are not the verdict on me.",
+        note: "It comes at the end of the teaching on the big lie, when the men are told to take the report card back."
+      }
+    },
+    {
+      id: "s9",
+      n: 9,
+      day: "sat",
+      slot: "Part Three",
+      part: "Training",
+      seal: "mj-s-flame",
+      label: "The Lover, II",
+      title: "Learning to Be a Lover, Part Two: Fighting for Her Heart",
+      short: "A man becomes a student of the woman he loves and fights for her heart.",
+      thesis: "A man who has stopped asking a woman to answer his questions is free to become a student of her heart, learning her story, her wounds, her enemy and her fear of abandonment, so that his strength is spent intervening for her.",
+      hear: [
+        "The speaker frames the session as part of the recovery of the masculine soul and describes a woman as carrying the same core desires in a feminine key: an adventure she is invited into, beauty to bring to the world, an irreplaceable role in a great story, and the longing to be pursued and wanted.",
+        "Four things a man must know about her follow: she poses too, she is wounded, she has an enemy, and she has agreements and strongholds, which is why he needs to know her story and especially the story of her father.",
+        "The fundamental mistake is named as the belief that she is here to make his life great, and the correction is that a man goes to a woman to offer his strength and to intervene for her.",
+        "A man’s worst fear is failure and a woman’s worst fear is abandonment, so the men are warned against coming home announcing a battle, an adventure and a trip with the guys, and they are urged to build a common language with her and told, “Don’t leave her behind.”",
+        "The teaching ends in plain counsel: single men are told to be careful how much of a woman’s heart they awaken, and married men are told to give her access to their hearts, to help her have friends, to fight for her dreams, and to sit up and listen when she cannot sleep."
+      ],
+      terms: [
+        ["Ezer kenegdo", "The Hebrew phrase behind the helper of Genesis 2, which the speaker translates as “lifesaver.” It shows Eve as a life-saving force as well as a gentle one."],
+        ["A student of her heart", "A man who sets out to know her story, her wounds, her agreements and her enemy, and above all the story of her father, because that is where the tripwires are."],
+        ["Two different fears", "A man’s deepest fear is failure, the verdict that he does not have what it takes. A woman’s deepest fear is abandonment, which the session calls relational betrayal."],
+        ["The fundamental mistake", "The expectation that she is here to make his life great, which the session names as the root of most male anger and resentment toward women."]
+      ],
+      room: [
+        "A teaching block comes first, offered as a briefing on the feminine heart, and it includes a direct word to the single men in the room.",
+        "A panel follows in which several men tell hard personal stories from their own marriages, and then describe the small daily ways they now fight for their wives.",
+        "The men are told that some of them will need to ask forgiveness when they get home and that they should start there.",
+        "The session closes with a caution against checking out early, a reminder that prayer and intercession have been going on for the men all weekend, and the news that two sessions remain."
+      ],
+      cues: [],
+      care: [
+        "The panel tells hard personal stories, and a man may suddenly see his own wife’s pain, or the part he has played in it, more clearly than he ever has.",
+        "Men who now know they have forgiveness to ask at home may carry that heavily, and because a man’s worst fear is failure, some will hear the whole session as a verdict on them.",
+        "Single men may be convicted about a heart they awakened without intending to come through, and some men will simply feel full and be tempted to check out before the last two sessions."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Genesis 2:18",
+        why: "The session’s picture of the woman rests on the Hebrew phrase behind “a helper comparable to him” in this verse, which the speaker translates as “lifesaver.”",
+        verses: [
+          [18, "The LORD God said, “It is not good for the man to be alone. I will make him a helper comparable to him.”"]
+        ],
+        more: [
+          ["Genesis 2:20–23", "The same phrase returns, and the woman is made and brought to the man."],
+          ["Genesis 3", "The fall stands behind what the session says about fallen Eve and about Adam’s passivity, a thread that runs through the whole retreat."]
+        ]
+      },
+      heart: [
+        "How well do you know the story of the woman you love, especially the story of her father, and where have you been tripping wires you could not see?",
+        "Where have you been going to her to get your strength or to have your life made great, and what would it look like to go and offer your strength to her this week?",
+        "If you asked her what you are doing well and where you need to grow, could you receive the answer that stings without becoming defensive?"
+      ],
+      pray: [
+        "Pray that each man will lay down the expectation that a woman is here to make his life great, and that his anger and resentment toward her will give way to compassion.",
+        "Ask the Father to make these men students of the hearts of the women they love, with patience to learn their stories and their wounds.",
+        "Pray for the wives and the women at home, that the enemy who hates them will be resisted and that their fear of abandonment will be met by men who return gently and bring them along.",
+        "Ask God to give courage and humility to the men who need to ask forgiveness when they get home, and wisdom to the single men about the hearts they awaken.",
+        "Pray that no man will check out early because his cup feels full, and that each one will stay present for the two sessions that remain."
+      ],
+      practices: [
+        "The two questions: what am I doing well, and where do I need to grow",
+        "Calling a redo and walking back in to start again",
+        "Asking “How was your day?” every day and listening without fixing"
+      ],
+      line: {
+        text: "Don’t leave her behind",
+        note: "It closes the teaching on the two different fears, as the men are told how to come home."
+      }
+    },
+    {
+      id: "s10",
+      n: 10,
+      day: "sun",
+      slot: "Part Four",
+      part: "Destination",
+      seal: "mj-s-key",
+      label: "The Son",
+      title: "Sonship: Coming Home to the Father",
+      short: "Beloved son is the identity beneath every other, and the Father is calling each man home.",
+      thesis: "Every man’s deepest identity is beloved son, which makes it the enemy’s first target, and the recovery of his heart comes down to letting God father him through encounters and a long process until he can cry “Father” from a full heart and overflow to others.",
+      hear: [
+        "The last morning opens with a warning against the agreement that the weekend was great and the real world now resumes, and three things trying to get in are named and renounced before worship: uncertainty, spiritual blankness and religious spirits.",
+        "Jesus at the well in John 4 is read as a man who is hungry, tired, thirsty and lonely, standing in real need before real beauty and still offering living water, and the session asks what he had that made this possible.",
+        "The answer is union with the Father, which John 17 calls eternal life and which Ephesians and Romans 8 extend to us as a spirit of sonship, so the work of the weekend is learning to become what a man already is.",
+        "Because sonship is the core identity it is also the primary assault, as when the Father’s blessing at the Jordan was followed at once by the wilderness challenge, “if you are the Son of God.”",
+        "A story from the speaker’s own life, the long road of David from his anointing as a boy to the day he embodied the name, and a roll call of the men who fathered the speaker show that God raises a son through encounters and then process, and that sonship matures into overflow toward others."
+      ],
+      terms: [
+        ["Sonship", "The identity beneath every other identity a man carries. He is already God’s beloved son, and the session treats the whole weekend as learning to become what he already is."],
+        ["The primary assault", "The enemy aims first at a man’s identity as a son, because taking that seat takes everything else with it. The session ties this to the suspicion that God is not good, which it calls the root of all evil."],
+        ["Encounter and process", "The pattern by which God moves in a son, shown in David, who was anointed as a boy and grew into the full stature of the name only years later. The encounter is real, and a long road still follows it."],
+        ["Overflow", "What sonship matures into. A man who has been fathered through fellowship with other men begins to father others, so that everyone in the brotherhood is both a son and a father."]
+      ],
+      room: [
+        "Before worship, the three things detected on the last morning are each named and renounced, which puts into practice what the earlier session on agreements taught.",
+        "The speaker gives the men four questions to sit with: what is not working, where they feel behind, where and when fatherlessness entered their story, and how they have learned “father.”",
+        "Near the end a sword is handed to a son on the stage with words of belovedness and delight spoken over him, and the story of an injured runner whose father comes onto the track to help him finish carries the final offer of the weekend.",
+        "The closing offer invites the men to declare God their true Father, to break the agreements they have made about who God is and to forgive where they learned father wrong, and it leaves them with two questions about how their identity as beloved sons was stolen and how God is inviting them home."
+      ],
+      cues: [],
+      care: [
+        "The question of where fatherlessness entered a man’s story, and of how he has learned “father,” reaches the oldest hurt many men carry, so expect grief, anger or a long silence.",
+        "The speaker tells a hard personal story from his own family and says that a man can give his life to God and never become a son, which may land heavily on men who have believed for many years and still feel like boys.",
+        "Some men will also be anxious about going home, about the future and about their marriages, and others may simply feel flat on the last morning, which the session names as a kind of theft."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "Romans 8:14–15",
+        why: "The session points to Romans 8 as the place where the access Jesus has to the Father is extended to us, and the session’s closing offer is to receive a spirit of sonship and cry “Father.” The World English Bible says “Spirit of adoption” and “children of God” where the session speaks of a spirit of sonship and of sons.",
+        verses: [
+          [14, "For as many as are led by the Spirit of God, these are children of God."],
+          [15, "For you didn’t receive the spirit of bondage again to fear, but you received the Spirit of adoption, by whom we cry, “Abba! Father!”"]
+        ],
+        more: [
+          ["John 4:13–14", "Jesus, tired and thirsty at the well, offers a woman water that becomes a spring within, which the session reads as a picture of a man with more than enough to overflow."],
+          ["John 17:3", "Jesus defines eternal life as knowing the Father, the union the session says is the source of everything he had."],
+          ["Matthew 3:17", "The Father’s words of belovedness over Jesus at the Jordan, which the wilderness challenge to his sonship follows at once."]
+        ]
+      },
+      heart: [
+        "In what ways has your identity as God’s beloved son been stolen, challenged or forgotten?",
+        "How have you learned “father,” judging by the way you actually live, and what does that show you believe about God?",
+        "How might God be inviting you to take the risk of coming home to him?"
+      ],
+      pray: [
+        "Pray that uncertainty, spiritual blankness and religious spirits will have no place in the room on the last morning, and that the men will hold on to what is real as they head home.",
+        "Ask the Father to show each man where and when fatherlessness entered his story, and to meet him there with kindness.",
+        "Pray that the men will break the agreements they have made about who God is, and that the suspicion that God is not good will lose its hold on them.",
+        "Ask God to give the men grace to forgive where they learned “father” wrong.",
+        "Pray that every man will receive a spirit of sonship, cry “Father” from a full heart, commit to the long process that follows, and find fathers and brothers to walk it with him."
+      ],
+      practices: [
+        "The daily prayer of sonship: “I am God’s beloved son. You are my Father. Father me today.”",
+        "Breaking agreements about who God is and forgiving where you learned father wrong",
+        "The four questions, ending with how you have learned “father”"
+      ],
+      line: {
+        text: "You can give your life to God and never become a son",
+        note: "The speaker says this in the middle of the story from his own life."
+      },
+      slide: {
+        src: "assets/wah/s10.webp",
+        kind: "questions",
+        alt: "The closing slide of session 10, two questions set over a canyon wall",
+        lines: ["In what ways has your true identity as God’s beloved son been stolen, challenged or forgotten throughout your life?", "How might God be inviting you to take the risk of coming home to Him, for the first time or in a deeper, more courageous way?"]
+      }
+    },
+    {
+      id: "s11",
+      n: 11,
+      day: "sun",
+      slot: "Part Four",
+      part: "Destination",
+      seal: "mj-s-ahead",
+      label: "The Field",
+      title: "Going Back: Godspeed",
+      short: "The closing session sends men home with a recovered heart and a way to keep it.",
+      thesis: "The recovery a man has received is a trajectory that continues past the weekend, sustained by union with Christ, defended against the counterattack that is coming, spent gently on the people he loves, and given to the world as strength offered on behalf of others.",
+      hear: [
+        "The session opens with two things to carry out the door: the greatest gift a man can give the world is to become a wholehearted man, and the soul is healed through union with Jesus.",
+        "The speaker tells of a conversation in prayer a week earlier in which he heard “I need these men,” and he asks any man still holding out what he has to lose.",
+        "The men are told to expect a test, often within days, that probes whether they will remake the agreements they broke, and the answer they are given is to yield no ground they took back.",
+        "Practical counsel follows in quick order: pray the daily prayer for eight days, work through the field manual, get help now if something urgent surfaced, and learn to hear the voice of God.",
+        "The men are counseled to go home gently and to declare no big changes, and then the speaker releases them to God and commissions them as men who give their strength on behalf of others."
+      ],
+      terms: [
+        ["Wholehearted man", "The speaker’s phrase for a man who is well and is bringing others to wellness. The session calls this the greatest gift a man can give the world, because his posing, drivenness and hiding are what keep him from loving well."],
+        ["Union", "The life of the branch in the vine, which the speaker reads as a plain description of how the soul is healed. Every spiritual practice, including play, joy and rest, exists to repair the union that the world assaults each day."],
+        ["The test", "The enemy’s probe of a man’s resolve, which often comes within days as a crisis at work or trouble at home. It checks whether he will remake the agreements he broke, and he is told to watch for new agreements as well."],
+        ["Hearing the voice of God", "The practice the speaker most recommends, because no man can master enough principles for a complicated life. Clarity is withheld in order to call a man into intimacy, so he is urged to ask."]
+      ],
+      room: [
+        "The session is short and practical, and the speaker points the men to the field manual under their chairs, which he calls a year of counseling already in their hands.",
+        "The speaker says that everything in him wants to take questions, and he chooses to let the men go with a blessing that gives them back to God.",
+        "Closing film scenes finish a story begun earlier in the weekend, showing a betrayal and an execution as a picture of the gospel and then warriors taking the field for others.",
+        "The session ends with a commissioning prayer of thanksgiving and surrender that sends the kingdom of God ahead of the men into their travel and their week, followed by a benediction about the field and the feast."
+      ],
+      cues: [],
+      care: [
+        "Some men are still holding out at the end, and the direct question of what they have to lose may land hard on them in the last hour.",
+        "Other men had something urgent surface during the weekend and are hearing that they should seek help now, so they may want a quiet word or prayer before they leave.",
+        "Many men are already thinking about walking through the front door at home, and the closing film scenes of betrayal and execution are heavy to watch just before the trip home."
+      ],
+      speakers: [],
+      crew: [],
+      read: {
+        ref: "John 15:4–5",
+        why: "The speaker reads the vine and the branches as a description of how a man actually lives, and he names union with Jesus as the purpose of everything a man calls his spiritual life.",
+        verses: [
+          [4, "Remain in me, and I in you. As the branch can’t bear fruit by itself, unless it remains in the vine, so neither can you, unless you remain in me."],
+          [5, "I am the vine. You are the branches. He who remains in me, and I in him, the same bears much fruit, for apart from me you can do nothing."]
+        ],
+        more: [
+          ["Galatians 5:1", "The verse named beside the closing film scenes, where Christ sets a man free so that he can stand firm in that freedom."]
+        ]
+      },
+      heart: [
+        "Which of your own practices, including play, joy and rest, are repairing your union with Jesus, and which have you been doing without knowing what they are for?",
+        "Where has your resolve been tested since you last took ground back, and which agreement are you being pressed to remake?",
+        "Where are you muscling through this weekend, and what would it look like to say “Jesus, I invite you into this” in that place?"
+      ],
+      pray: [
+        "Pray that each man will leave knowing that union with Jesus is what heals his soul, and that he will guard that union every day.",
+        "Ask the Father to strengthen the men for the test that often comes within days, so that they refuse to remake the agreements they broke and notice new ones trying to come in.",
+        "Pray that the men will go home gently, letting their wives in slowly and kindly, and that they will wait on God’s timing and seek confirmation from others before any big decision.",
+        "Ask God to move any man whose weekend surfaced something urgent to seek good help now, and to reach the men who are still holding out.",
+        "Pray that the kingdom of God will go ahead of the men into their travel and their week, cover them against retaliation, and send them out to give their strength on behalf of others."
+      ],
+      practices: [
+        "The daily prayer, tried for eight days",
+        "The prayer “Jesus, I invite you into this”",
+        "Asking God and listening for his voice, with confirmation from others on big decisions"
+      ],
+      line: {
+        text: "Not one inch of the terrain I took back.",
+        note: "This is the answer the speaker gives the men for the test he tells them to expect in the days after the weekend."
+      }
+    }
+  ];
+  return {
+
+  app: { name: 'Wild at Heart', mark: ['Wild at Heart', 'Part 1'], eyebrow: 'Part 1 · Eleven sessions', tagline: "A masculine heart made for battle, adventure and beauty.",
+         hero: { src: 'assets/wah/title.webp', alt: 'Wild at Heart Retreat, the title card of the series, set over a red canyon wall',
+                 wide: 'assets/wah/hero.webp', wideAlt: 'A red sandstone canyon wall lit from above' } },
+  event: { start: '', end: '', dates: '', venue: '', place: '', facts: [] },
+  ui: {
+    unit: 'part', units: 'Parts', group: 'Part', here: 'Where you are', navWeekend: 'Retreat', all: 'eleven',
+    whole: 'The whole retreat', arcHead: 'The retreat', written: 'You have written here', themeDefault: 'orange',
+    bannerNote: 'Each banner takes its name and its colors from one session of WorkCrew 2027, the second part of this series.',
+    switchLabel: 'Return to WorkCrew', switchHint: 'Wild at Heart is Part 1 of the retreat series, and WorkCrew 2027 is Part 2.'
+  },
+  privacy: M.privacy,
+  credit: M.credit,
+  sourceNote: "The session briefs summarize the retreat’s teaching from an outline of its sessions, for the crew’s preparation and prayer, and the teaching belongs to its speakers.",
+  spine: "Every man was given a masculine heart made for battle, adventure and beauty, and when that heart was wounded he built a false self over the wound. God is relentlessly at work to heal it, to name him, to father him and to send him back out, because the world needs whole men.",
+  parts: [
+    {
+      name: "Orientation",
+      sessions: [1, 2],
+      line: "What a man is, and where he is."
+    },
+    {
+      name: "Diagnosis",
+      sessions: [3, 4, 5],
+      line: "What went wrong: the pose, the wound beneath it, and the false names the wound left behind."
+    },
+    {
+      name: "Training",
+      sessions: [6, 7, 8, 9],
+      line: "Battle, adventure and beauty return as training for the warrior, the adventurer and the lover."
+    },
+    {
+      name: "Destination",
+      sessions: [10, 11],
+      line: "The identity beneath every other identity, and the road home with a recovered heart."
+    }
+  ],
+  tabs: {
+    weekend: {
+      eyebrow: "Four parts",
+      title: "The Retreat",
+      lead: "Eleven sessions in four parts, with a page for the time before the retreat and a page for afterward. Choose a part to see what it holds."
+    },
+    sessions: {
+      eyebrow: "Eleven sessions",
+      title: "Sessions",
+      lead: "A short brief for each session: what the men will hear, the words they will meet, and how to prepare and pray."
+    },
+    pray: {
+      eyebrow: "Your own list",
+      title: "Pray",
+      lead: "Keep your own prayer list. Write in the men and the needs you are carrying, add any of the suggestions drawn from the sessions, and check off what you have prayed."
+    },
+    prep: {
+      eyebrow: "Your own heart",
+      title: "Prep",
+      lead: "Each part has a short account of what it holds and a few honest questions to answer in writing."
+    }
+  },
+  walk: [
+    {
+      icon: "mj-i-event",
+      title: "Know the arc",
+      desc: "See the four parts at a glance, with the sessions each one holds and how each builds on the last.",
+      tab: "weekend",
+      label: "the retreat"
+    },
+    {
+      icon: "mj-i-book",
+      title: "Read the sessions",
+      desc: "Each brief gives what the men will hear, the words they will meet, and the passage the session rests on.",
+      tab: "sessions",
+      label: "Sessions"
+    },
+    {
+      icon: "mj-i-edit",
+      title: "Go there first",
+      desc: "Let each part ask its questions of you, and write a few honest lines before and after it.",
+      tab: "prep",
+      label: "Prep"
+    },
+    {
+      icon: "mj-i-flame",
+      title: "Pray for the men",
+      desc: "Build your own prayer list from the suggestions in each session and from the men God puts on your heart.",
+      tab: "pray",
+      label: "Pray"
+    }
+  ],
+  howSession: {
+    title: 'How a session brief works',
+    steps: [
+      ['Read', 'Start with what the men will hear and the words they will meet.'],
+      ['Watch', 'The sections called “In the room” and “Tender ground” tell you what happens and where the men may be stirred.'],
+      ['Go first', 'Read the passage and answer the questions for yourself.'],
+      ['Pray', 'Add any of the prayer points to your own list in the Pray tab.'],
+      ['Mark it', 'Mark the session as prepared when you are ready for it.']
+    ]
+  },
+  days: [
+    {
+      id: "before",
+      short: "Before",
+      name: "Before the retreat",
+      date: "",
+      stage: "Preparation",
+      title: "Go there first",
+      focus: "The recovery the men are invited into at this retreat is work God wants to do in the crew as well.",
+      intro: "Use the time before the retreat to read what is coming, let it ask its questions of you, and begin praying for the men. The eleven briefs follow the order of the teaching, and each session is built on the ones before it.",
+      facts: [
+        ["Sessions", "Eleven, in four parts"],
+        ["The arc", "Orientation, Diagnosis, Training and Destination"],
+        ["Your part", "Know what is coming, go there first, and pray"]
+      ],
+      verse: {
+        ref: "Proverbs 4:23",
+        text: "Keep your heart with all diligence, for out of it is the wellspring of life."
+      },
+      rows: [],
+      prep: [
+        ["where", "Before you begin", "Where is your heart?", "The first session says a man’s heart can be lost, stolen, assaulted or surrendered, so ask God which of those words fits yours today."],
+        ["carry", "Before you begin", "What are you carrying in?", "The men are asked at the start to turn their technology off and open their hearts, so name what would keep your own heart closed and hand it to God."],
+        ["ask", "Before you begin", "What are you asking God for?", "Write what you are asking him to restore in you and in the men who will hear this teaching."]
+      ]
+    },
+    {
+      id: "thu",
+      short: "One",
+      name: "Orientation",
+      long: "Part One: Orientation",
+      date: "",
+      stage: "Sessions 1–2",
+      title: "What you are, and where you are",
+      focus: "Two sessions give a man back his heart and the story it belongs to.",
+      intro: "The first session hands a man back a masculine heart made for a battle, an adventure and a beauty, and it names what happened to that heart with four words: lost, stolen, assaulted and surrendered. The second supplies the story those words happened in, a love story set in a universe at war that begins in Eden and ends in the restoration of all things. It closes by describing a man’s life as both a long sustained assault and a long sustained rescue, and everything that follows is read through that pair.",
+      facts: [
+        ["Sessions", "1, The Masculine Heart, and 2, The Larger Story"],
+        ["Moves from", "The heart a man was given to the story he is living in"],
+        ["Ends in", "A long sustained assault and a long sustained rescue"]
+      ],
+      verse: {
+        ref: "Luke 19:10",
+        text: "For the Son of Man came to seek and to save that which was lost."
+      },
+      rows: [
+        ["", "s", "s1"],
+        ["", "s", "s2"]
+      ],
+      prep: [
+        ["m", "Before this part", "What still stirs your heart?", "The first session traces what moves a man in a good story back to the way God made him, so name the battle, the adventure and the beauty that still stir you."],
+        ["e", "After this part", "Which story are you living in?", "Ask whether you have been reading your life as a single chapter torn out of the book, and what changes when you put it back into God’s larger story."]
+      ]
+    },
+    {
+      id: "fri",
+      short: "Two",
+      name: "Diagnosis",
+      long: "Part Two: Diagnosis",
+      date: "",
+      stage: "Sessions 3–5",
+      title: "Down through the layers",
+      focus: "Three sessions go beneath a man’s pose to his wound and to the names it gave him.",
+      intro: "This part turns from the world to the man and goes down through him in layers. It names the pose he hides behind, then the wound beneath the pose and the two things he needed to receive, belovedness and validation, and then the false name that the message of the wound hardened into. It ends with the false names renounced and the true name received from God.",
+      facts: [
+        ["Sessions", "3, The Poser; 4, The Wound; and 5, The Yellow Passport"],
+        ["Moves from", "The pose, to the wound beneath it, to the name it left behind"],
+        ["Ends in", "False names renounced and the true name received"]
+      ],
+      verse: {
+        ref: "Revelation 3:20",
+        text: "Behold, I stand at the door and knock. If anyone hears my voice and opens the door, then I will come in to him, and will dine with him, and he with me."
+      },
+      rows: [
+        ["", "s", "s3"],
+        ["", "s", "s4"],
+        ["", "s", "s5"]
+      ],
+      prep: [
+        ["m", "Before this part", "What is your fig leaf?", "Every man asks whether he has what it takes and hides his answer behind something, so name what you hide behind, including the good things you are known for."],
+        ["e", "After this part", "What name have you been carrying?", "Write the false names your wounds have given you, and ask God what he says about you in their place."]
+      ]
+    },
+    {
+      id: "sat",
+      short: "Three",
+      name: "Training",
+      long: "Part Three: Training",
+      date: "",
+      stage: "Sessions 6–9",
+      title: "Battle, adventure, beauty",
+      focus: "Four sessions turn the three desires of a man’s heart into training.",
+      intro: "Battle, adventure and beauty come back in this part as three kinds of training. The warrior learns that the false names he carried were agreements he consented to, which means they can be renounced and the ground reclaimed. The adventurer is given somewhere to spend a freed heart, and the two sessions on the lover apply everything to a man’s love for a woman, first in the terrain of his own heart and then turned outward toward hers.",
+      facts: [
+        ["Sessions", "6, The Warrior; 7, The Adventurer; and 8 and 9, The Lover"],
+        ["Moves from", "Reclaiming a man’s own ground to fighting for someone else"],
+        ["Ends in", "A man who has become an agent of healing in another person’s story"]
+      ],
+      verse: {
+        ref: "James 4:7",
+        text: "Be subject therefore to God. Resist the devil, and he will flee from you."
+      },
+      rows: [
+        ["", "s", "s6"],
+        ["", "s", "s7"],
+        ["", "s", "s8"],
+        ["", "s", "s9"]
+      ],
+      prep: [
+        ["m", "Before this part", "What have you agreed with?", "Ask the Holy Spirit to show you one agreement you have made about yourself, about life, about love or about God, and renounce it."],
+        ["e", "After this part", "Who is your strength for?", "Name the people your risk and your strength are being spent on, and ask God where he is inviting you to risk love."]
+      ]
+    },
+    {
+      id: "sun",
+      short: "Four",
+      name: "Destination",
+      long: "Part Four: Destination",
+      date: "",
+      stage: "Sessions 10–11",
+      title: "Home to the Father",
+      focus: "The last two sessions reveal what the others were digging toward and send the men home.",
+      intro: "The tenth session names sonship as the identity beneath every other identity, which makes it the primary target of the enemy’s assault. The two things a boy needed to hear are spoken again and are shown to come first from God. The closing session makes union with Christ the daily practice that sustains everything, and it sends the men back with their strength offered on behalf of others.",
+      facts: [
+        ["Sessions", "10, The Son, and 11, The Field"],
+        ["Moves from", "A message a man receives to one he passes on"],
+        ["Ends in", "A commissioning and a blessing for the road home"]
+      ],
+      verse: {
+        ref: "Galatians 5:1",
+        text: "Stand firm therefore in the liberty by which Christ has made us free, and don’t be entangled again with a yoke of bondage."
+      },
+      rows: [
+        ["", "s", "s10"],
+        ["", "s", "s11"]
+      ],
+      prep: [
+        ["m", "Before this part", "How have you learned “father”?", "The tenth session asks what a man’s behavior shows he believes about the Father, so answer that for yourself and let God father you there."],
+        ["e", "After this part", "What keeps you in union?", "The closing session says the soul is healed through union with Jesus, so name the practices that repair that union for you, and count play, joy and rest among them."]
+      ]
+    },
+    {
+      id: "after",
+      short: "After",
+      name: "After the retreat",
+      date: "",
+      stage: "Follow-through",
+      title: "Keep carrying them",
+      focus: "The men go home with a recovered heart, and the recovery continues long after the retreat.",
+      intro: "The closing session tells the men to expect a test in the first days, when the enemy will probe to see whether they will remake the agreements they broke. It asks them to go home gently, to let the people they love in a little at a time, and to hold off on announcing big changes. Keep praying for them through those weeks, and keep one practice of your own.",
+      facts: [
+        ["The men go home with", "A daily prayer to try, and the practice of learning to hear the voice of God"],
+        ["They are told to expect", "A test of the agreements they have broken"],
+        ["Your part", "Keep praying for them, and keep one practice of your own"]
+      ],
+      verse: {
+        ref: "John 15:5",
+        text: "I am the vine. You are the branches. He who remains in me, and I in him, the same bears much fruit, for apart from me you can do nothing."
+      },
+      rows: [],
+      prep: [
+        ["m", "Afterward", "Where is the test coming?", "Ask God where you are being pressed to remake an old agreement, and answer it with a plain no."],
+        ["e", "Afterward", "Who are you still carrying?", "Write how you are praying for the men now that they are home, especially for their first conversations with the people they love."]
+      ]
+    }
+  ],
+  sessions: sessions,
+  rules: Object.assign({}, M.rules, {
+    title: 'The rules given at WorkCrew 2027',
+    lead: 'These are the ground rules the men are given from the front at WorkCrew 2027, the second part of this series, and every session number in them is a WorkCrew 2027 session. They are kept here for the crew’s reference.',
+    from: 'WorkCrew'
+  }),
+  pray: {
+    mine: M.pray.mine,
+    suggest: {
+      title: M.pray.suggest.title,
+      lead: 'Most of these points are drawn from what the men will hear in each session, and a few are for the crew, the team, and the time on either side of the retreat. Add the ones you want to carry, and leave the rest.',
+      added: M.pray.suggest.added
+    },
+    starters: [
+      {
+        id: "before",
+        title: "Before the retreat",
+        meta: "For the men who are coming",
+        points: [
+          "Pray for every man who is coming, that he will arrive with his defenses lowered and his heart open.",
+          "Ask God to begin clearing away distraction now, so that the men can set their phones down in peace.",
+          "Pray for the men who come holding back, that they will give God permission to work in them.",
+          "Ask the Father to prepare each man to hear that he is loved and that he has what it takes.",
+          "Pray for the fathers and sons who come together, that each will have room to do his own work with God."
+        ]
+      },
+      {
+        id: "after",
+        title: "After the retreat",
+        meta: "For the weeks at home",
+        points: [
+          "Pray that each man will stand firm when the test comes and will refuse to remake the agreements he broke.",
+          "Pray that the men will stay in daily union with Jesus and will learn to hear the voice of God.",
+          "Ask God to make the men gentle as they come home, letting the people they love in a little at a time.",
+          "Pray that the men will walk with God on the timing of any large decision and will involve others in it.",
+          "Pray for any man whose retreat brought up something urgent, that he will seek good help soon."
+        ]
+      }
+    ].concat(M.pray.starters.filter(function (g) { return g.id === 'crew' || g.id === 'team'; }))
+  },
+  topics: [
+    { id: 'today', icon: 'mj-i-edit', title: 'Where you are', meta: 'Your own heart' },
+    { id: 'briefings', icon: 'mj-i-person', title: 'Briefings', meta: 'From the leaders' },
+    { id: 'journal', icon: 'mj-i-book', title: 'Journal', meta: 'What you wrote' },
+    { id: 'reference', icon: 'mj-i-info', title: 'Reference', meta: 'Words and practices' }
+  ],
+  journal: M.journal,
+  words: {
+    lead: 'The words the men will meet, session by session. A few of them run through the whole retreat.',
+    weekend: [
+      [
+        "The masculine heart",
+        "The heart God gave a man, made for a battle to fight, an adventure to live and a beauty to fight for. The whole retreat is about its recovery."
+      ],
+      [
+        "The larger story",
+        "The story every man’s life belongs to, a love story set in a universe at war that begins in Eden and ends in the restoration of all things."
+      ],
+      [
+        "The assault and the rescue",
+        "The pair of phrases that closes the second session and returns later. A man’s life is a long sustained assault by an enemy who fears what he could become, and a long sustained rescue by the God who made him and loves him."
+      ],
+      [
+        "The false self",
+        "The man a person builds over his wound in order to get by. The retreat says it grows less and less able to give him life, and that God is at work to heal the wound beneath it."
+      ],
+      [
+        "Vow",
+        "A promise a man made to himself in response to a wound, often as a boy. It goes on shaping him until he names it and renounces it."
+      ],
+      [
+        "Medication",
+        "The retreat’s word for whatever a man uses to escape the pain of his wound. It treats an addiction as medication for a wound, so healing the wound takes away the addiction’s job."
+      ],
+      [
+        "Passivity",
+        "The failure to act that the retreat traces back to Adam’s silence in the garden. It returns in session after session, and the speakers say it never goes together with masculinity."
+      ],
+      [
+        "Initiation",
+        "The forming of a boy into a man. The first session says it has nearly vanished from the culture, and the retreat holds that it is still within a man’s reach with God."
+      ]
+    ]
+  },
+  first: null,
+  practices: {
+    title: 'What the retreat hands a man',
+    lead: 'The named practices and prayers of the retreat, with the session where each is introduced.',
+    items: [
+      ["Benevolent detachment: casting your cares on God and asking for the grace to be present", 1],
+      ["A prayer of consecration that gives God permission for the journey", 1],
+      ["Listing the films you return to and asking what the hero has that calls to you", 1],
+      ["Giving God a full yes and breaking the agreement that you only get crumbs", 2],
+      ["Reading your life inside the larger story, from Eden to the restoration of all things", 2],
+      ["The two sentences: a long, sustained assault and a long, sustained rescue", 2],
+      ["The four questions about the pose", 3],
+      ["Taking the questions to God in silence before anyone else", 3],
+      ["Seeing the pose, owning it and confessing it", 3],
+      ["The prayer of permission and access, asking Jesus to bring light to the wound", 4],
+      ["Naming and renouncing vows and agreements", 4],
+      ["Forgiveness of parents, of others and of yourself", 4],
+      [
+        "The two pieces of paper: yellow for the false names, white for “God, who do you say I am?”",
+        5
+      ],
+      ["Staying with the question when God seems silent", 5],
+      ["Bringing a false name into the light with a friend", 5],
+      ["Asking the Holy Spirit to reveal agreements about myself, life, love and God", 6],
+      ["Renouncing an agreement by name", 6],
+      ["Submit, then resist (James 4:7)", 6],
+      ["The three questions: my casual adventures, my risks, and where I can risk love", 7],
+      ["Naming the crucial adventures I chose and the ones that chose me", 7],
+      ["Delighting in what they delight in", 7],
+      ["Taking the report card back", 8],
+      ["Consecrating your sexuality to Christ", 8],
+      ["Breaking soul ties at the cross", 8],
+      ["The two questions: what am I doing well, and where do I need to grow", 9],
+      ["Calling a redo and walking back in to start again", 9],
+      ["Asking “How was your day?” every day and listening without fixing", 9],
+      [
+        "The daily prayer of sonship: “I am God’s beloved son. You are my Father. Father me today.”",
+        10
+      ],
+      ["Breaking agreements about who God is and forgiving where you learned father wrong", 10],
+      ["The four questions, ending with how you have learned “father”", 10],
+      ["The daily prayer, tried for eight days", 11],
+      ["The prayer “Jesus, I invite you into this”", 11],
+      ["Asking God and listening for his voice, with confirmation from others on big decisions", 11]
+    ]
+  },
+  crew: M.crew,
+  people: [],
+  dailyPrayer: M.dailyPrayer,
+  consecration: M.consecration,
+  welcome: { eyebrow: M.welcome.eyebrow, steps: [
+    [
+      "Know what is coming",
+      "Eleven short briefs tell you what the men will hear, in the order they will hear it."
+    ],
+    ["Go there first", "Each session asks its questions of you before it asks them of the men."],
+    [
+      "Pray for the men",
+      "Keep your own prayer list, built from the sessions and from the men God puts on your heart."
+    ]
+  ], nameLabel: M.welcome.nameLabel, go: M.welcome.go }
+  };
+})(CONTENT);   /* the main content, which this file follows in the page; tools/check-wah.js loads the two together */
+/* ═══ END CONTENT WAH ═══ */
+/* The content of the space the crew man is in, and the few engine strings that differ by space. */
+const APP = SPACE === 'wah' ? CONTENT_WAH : CONTENT;
+const UI = Object.assign({
+  unit: 'day', units: 'Days', group: 'Day', here: '', navWeekend: 'Weekend', all: 'ten', whole: 'The whole weekend',
+  arcHead: 'The series', written: 'You have written for this day',
+  themeDefault: 'adventure', bannerNote: '',
+  switchLabel: 'WAH', switchHint: 'Wild at Heart, Part 1 of the series'
+}, APP.ui || {});
 
 /* ═══ Saved state ═════════════════════════════════════════════════════════════
    One blob per day, on purpose: a write to Friday never rides on Thursday's. A session's note and
@@ -3973,7 +5295,7 @@ const THEMES = [
   { id: 'earth',     name: 'The Tow Rope' },
   { id: 'orange',    name: 'The Open Flame' }
 ];
-const THEME_DEFAULT = 'adventure';
+const THEME_DEFAULT = themeById(UI.themeDefault) ? UI.themeDefault : 'adventure';
 function themeById(id) {
   for (let i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
   return null;
@@ -4096,7 +5418,9 @@ function initNav() {
     goToTab(tab.getAttribute('data-section'));
   });
   // Restore the last tab, except on the very first run (the welcome page opens over Home).
-  const last = lsGet('workcrew27-tab');
+  const fresh = lsGet('workcrew27-space-fresh') === '1';   // just crossed from the other space: land on Home
+  if (fresh) lsSet('workcrew27-space-fresh', '0');
+  const last = fresh ? null : lsGet('workcrew27-tab');
   const first = document.documentElement.classList.contains('mj-onboarding');
   goToTab(!first && last && document.getElementById('section-' + last) ? last : 'home');
 }
@@ -4419,10 +5743,10 @@ function openProfilePage() {
   _profileReturnFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   closeHeaderMenu();
   const first = document.documentElement.classList.contains('mj-onboarding');
-  document.getElementById('profile-page-bar').textContent = first ? CONTENT.welcome.eyebrow : 'Profile';
-  document.getElementById('profile-eyebrow').textContent = first ? CONTENT.welcome.eyebrow : 'Profile';
-  document.getElementById('profile-page-title').textContent = CONTENT.app.name;
-  document.getElementById('profile-go').textContent = first ? CONTENT.welcome.go : 'Done';
+  document.getElementById('profile-page-bar').textContent = first ? APP.welcome.eyebrow : 'Profile';
+  document.getElementById('profile-eyebrow').textContent = first ? APP.welcome.eyebrow : 'Profile';
+  document.getElementById('profile-page-title').textContent = APP.app.name;
+  document.getElementById('profile-go').textContent = first ? APP.welcome.go : 'Done';
   document.getElementById('profile-me').value = profile.names.me || '';
   _profilePreview();
   document.getElementById('profile-body').scrollTop = 0;
@@ -4484,21 +5808,21 @@ function initHeroSlideshow() {
 
 /* ═══ Days ════════════════════════════════════════════════════════════════════
    The app is organized around six "days": before, thu, fri, sat, sun, after. The ACTIVE DAY is the
-   one every tab opens. It follows the calendar (CONTENT.event.start is the Thursday): the first
+   one every tab opens. It follows the calendar (APP.event.start is the Thursday): the first
    load of each calendar day sets it from the date, and after that the choice is the crew man's. */
 function dayById(id) {
-  for (let i = 0; i < CONTENT.days.length; i++) if (CONTENT.days[i].id === id) return CONTENT.days[i];
+  for (let i = 0; i < APP.days.length; i++) if (APP.days[i].id === id) return APP.days[i];
   return null;
 }
 function sessionById(id) {
-  for (let i = 0; i < CONTENT.sessions.length; i++) if (CONTENT.sessions[i].id === id) return CONTENT.sessions[i];
+  for (let i = 0; i < APP.sessions.length; i++) if (APP.sessions[i].id === id) return APP.sessions[i];
   return null;
 }
-function sessionsOf(dayId) { return CONTENT.sessions.filter(function (s) { return s.day === dayId; }); }
+function sessionsOf(dayId) { return APP.sessions.filter(function (s) { return s.day === dayId; }); }
 function todayStamp() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 /* Whole days from the Thursday to today (negative before it); null when no start date is set. */
 function dayOffset() {
-  const p = String(CONTENT.event.start || '').split('-');
+  const p = String(APP.event.start || '').split('-');
   if (p.length !== 3) return null;
   const start = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -4539,18 +5863,18 @@ function syncDayFromDate() {
   if (auto !== activeDayId) { flushSave(); activeDayId = auto; lsSet('workcrew27-day', auto); renderAll(); }
   else renderHome();                                  // same day id, new date: the countdown and the "Today" label
 }
-function dayLabel(d) { return d.date ? d.name + ', ' + d.date : d.name; }
+function dayLabel(d) { return d.date ? d.name + ', ' + d.date : (d.long || d.name); }
 function sessionTag(s) { return 'Session ' + pad2(s.n); }
 /* The weekend's four parts are numbered in order; a session's chip says which part it belongs to. */
 function partNumber(name) {
-  for (let i = 0; i < CONTENT.parts.length; i++) if (CONTENT.parts[i].name === name) return i + 1;
+  for (let i = 0; i < APP.parts.length; i++) if (APP.parts[i].name === name) return i + 1;
   return 1;
 }
-function sessionWhen(s) { return s.slot + ' · ' + s.mins + '\u00A0min'; }   // when it is, and how long it runs
+function sessionWhen(s) { return s.mins ? s.slot + ' · ' + s.mins + '\u00A0min' : s.slot; }   // when it is, and how long it runs
 function isPrepared(s) { return !!dayState(s.day).done[s.id]; }
 /* The next brief to prepare: within the active day, or across all ten before the weekend. */
 function sessionPool() {
-  if (activeDayId === 'before') return CONTENT.sessions;
+  if (activeDayId === 'before') return APP.sessions;
   return sessionsOf(activeDayId);
 }
 function nextSession() {
@@ -4612,11 +5936,11 @@ function _versePanel(v, extraClass) {
   return '<div class="panel' + (extraClass ? ' ' + extraClass : '') + '"><p class="verse">' + txt(v.text) + '</p><div class="meta">' + txt(v.ref) + '</div></div>';
 }
 /* A row that opens a session brief. */
-/* ── Who speaks. CONTENT.people has one entry per man; a session lists [person id, what he does].
+/* ── Who speaks. APP.people has one entry per man; a session lists [person id, what he does].
    A portrait is people[].photo (a path under assets/people/); until one is supplied the circle
    shows his initials. ── */
 function personById(id) {
-  for (let i = 0; i < CONTENT.people.length; i++) if (CONTENT.people[i].id === id) return CONTENT.people[i];
+  for (let i = 0; i < APP.people.length; i++) if (APP.people[i].id === id) return APP.people[i];
   return null;
 }
 function _avatar(p, large) {
@@ -4665,13 +5989,13 @@ function _countdown() {
   const off = dayOffset();
   if (off === null || off >= 0) return '';
   const n = -off;
-  return 'The first session is ' + (n === 1 ? 'one day' : n + ' days') + ' away, on Thursday night, ' + CONTENT.days[1].date + '.';
+  return 'The first session is ' + (n === 1 ? 'one day' : n + ' days') + ' away, on Thursday night, ' + APP.days[1].date + '.';
 }
 function renderHome() {
   const day = activeDay(), s = nextSession();
   let now = '';
   // 0. the crew's own briefing for the day, and on Thursday the consecration
-  const cd = crewDay(day.id), kc = CONTENT.consecration;
+  const cd = crewDay(day.id), kc = APP.consecration;
   if (day.id === 'thu') now += _walkCard('mj-s-cross', kc.when, kc.label, kc.short, 'Open the consecration', 'openConsecration()', false);
   if (cd) now += _walkCard('mj-i-person', crewTag(cd) + ' · ' + cd.when, cd.label + ': ' + cd.title, cd.thesis, cd.n ? 'Open the briefing' : 'Read more', "openBriefPage('" + day.id + "')", false);
   // 1. the next brief
@@ -4682,7 +6006,7 @@ function renderHome() {
   } else if (day.id === 'after') {
     now += _walkCard('mj-i-book', day.name, day.title, day.focus, 'Open Prep', "goPrep('today')", true);
   } else {
-    now += _walkCard('mj-i-check', 'Every brief prepared', day.id === 'before' ? 'All ten sessions are prepared' : (sessionsOf(day.id).length === 1 ? 'The session for this day is prepared' : 'The sessions for this day are prepared'),
+    now += _walkCard('mj-i-check', 'Every brief prepared', day.id === 'before' ? 'All ' + UI.all + ' sessions are prepared' : (sessionsOf(day.id).length === 1 ? 'The session for this ' + UI.unit + ' is prepared' : 'The sessions for this ' + UI.unit + ' are prepared'),
       'What is left is to pray for the men.', 'Open Pray', "goToTab('pray')", true);
   }
   // 2. his own heart: the first prompt of the day he has not written
@@ -4690,24 +6014,27 @@ function renderHome() {
   let prompt = null;
   for (let i = 0; i < day.prep.length; i++) if (!String(st.prep[day.prep[i][0]] || '').trim()) { prompt = day.prep[i]; break; }
   if (prompt) now += _walkCard('mj-i-edit', prompt[1], prompt[2], prompt[3], 'Write', "goPrep('today')", false);
-  else now += _walkCard('mj-i-check', 'Your own heart', 'You have written for this day', 'Read back what you wrote, or add to it.', 'Open Prep', "goPrep('today')", false);
+  else now += _walkCard('mj-i-check', 'Your own heart', UI.written, 'Read back what you wrote, or add to it.', 'Open Prep', "goPrep('today')", false);
   // 3. his prayer list
   const open = prayList.items.filter(function (it) { return !it.done; });
   if (open.length) now += _walkCard('mj-i-flame', 'One to pray', 'From your list', open[0].text, 'Open my list', "goPray('mine')", false);
   else if (prayList.items.length) now += _walkCard('mj-i-flame', 'Your prayer list', 'Everything on your list is prayed', 'Add more, or clear the check marks and pray through it again.', 'Open my list', "goPray('mine')", false);
   else now += _walkCard('mj-i-flame', 'Your prayer list', 'Begin your prayer list', 'Write in the men and the needs you are carrying, or add from the suggestions drawn from each session.', 'Open Pray', "goToTab('pray')", false);
 
-  const walk = CONTENT.walk.map(function (w, i) {
+  const walk = APP.walk.map(function (w, i) {
     return _walkCard(w.icon, pad2(i + 1), w.title, w.desc, 'Open ' + w.label, "goToTab('" + w.tab + "')", false);
   }).join('');
-  const count = _countdown();
-  document.getElementById('homeBody').innerHTML =
-    '<div class="eyebrow eyebrow--rule">' + (activeDayId === dayFromDate() ? 'Today' : 'Your day') + ' · ' + txt(dayLabel(day)) + '</div>' +
+  const count = _countdown(), auto = dayFromDate();
+  // Wild at Heart only: the way back to the main app, always the first thing on Home
+  const back = SPACE === 'wah' ? '<div class="space-return"><button class="btn" type="button" onclick="switchSpace()">' + icon('mj-i-back') + txt(UI.switchLabel) + '</button>' +
+    '<p class="fine">' + txt(UI.switchHint) + '</p></div>' : '';
+  document.getElementById('homeBody').innerHTML = back +
+    '<div class="eyebrow eyebrow--rule">' + txt(auto === null ? UI.here : (activeDayId === auto ? 'Today' : 'Your day')) + ' · ' + txt(dayLabel(day)) + '</div>' +
     (count ? '<p class="home-note">' + txt(count) + '</p>' : '') +
     '<div class="walk-list walk-list--now">' + now + '</div>' + _versePanel(day.verse, 'home-verse') +
     '<div class="eyebrow eyebrow--rule">How to use this app</div>' +
     '<div class="walk-list">' + walk + '</div>';
-  document.getElementById('homeFoot').innerHTML = txt(CONTENT.privacy) + '<br>' + txt(CONTENT.sourceNote) + '<br>' + txt(CONTENT.credit);
+  document.getElementById('homeFoot').innerHTML = txt(APP.privacy) + '<br>' + txt(APP.sourceNote) + '<br>' + txt(APP.credit);
 }
 
 /* ═══ Weekend: the days, the timeline, the rules, the arc ════════════════════ */
@@ -4735,7 +6062,8 @@ function _dayBlock(day) {
     '<ol class="timeline">' + _crewRows(day) + rows + '</ol>';
 }
 function _rulesBlock() {
-  const r = CONTENT.rules;
+  const r = APP.rules;
+  const src = r.from ? r.from + ' s' : 'S';           // a space that borrows the rules says whose sessions the numbers are
   return '<div class="eyebrow eyebrow--rule">' + txt(r.title) + '</div>' +
     '<p class="fine fine--lead">' + txt(r.lead) + '</p>' +
     '<div class="acc-list">' + r.groups.map(function (g, i) {
@@ -4745,30 +6073,31 @@ function _rulesBlock() {
       return '<div class="acc-card">' +
         '<button class="acc-head" type="button" aria-expanded="false" onclick="toggleAcc(this)">' +
           '<span class="acc-icon acc-num" aria-hidden="true">' + (i + 1) + '</span>' +
-          '<span class="acc-text"><span class="acc-name">' + txt(g.title) + '</span><span class="acc-meta">' + (from.length === 1 ? 'Session ' : 'Sessions ') + from.join(', ') + '</span></span>' +
+          '<span class="acc-text"><span class="acc-name">' + txt(g.title) + '</span>' + '<span class="acc-meta">' + txt(src + (from.length === 1 ? 'ession ' : 'essions ') + from.join(', ')) + '</span></span>' +
           icon('mj-i-expand', 'ico acc-chevron') +
         '</button>' +
         '<div class="acc-body"><ul class="acc-items">' + g.items.map(function (it) {
-          return '<li><b>Session ' + it[1] + '</b><span>' + txt(it[0]) + '</span></li>';
+          return '<li><b>' + txt(src + 'ession ' + it[1]) + '</b><span>' + txt(it[0]) + '</span></li>';
         }).join('') + '</ul></div>' +
       '</div>';
     }).join('') + '</div>';
 }
 function _arcBlock() {
-  const e = CONTENT.event;
-  return '<div class="eyebrow eyebrow--rule">The weekend</div>' +
-    '<div class="panel"><div class="eyebrow">' + txt(e.dates) + '</div>' +
+  const e = APP.event;
+  return '<div class="eyebrow eyebrow--rule">' + (e.venue ? 'The weekend' : txt(UI.arcHead)) + '</div>' +
+    (e.venue ? '<div class="panel"><div class="eyebrow">' + txt(e.dates) + '</div>' +
       '<h2 class="panel-title">' + txt(e.venue) + '</h2>' +
-      '<dl class="facts">' + e.facts.map(function (f) { return '<dt>' + txt(f[0]) + '</dt><dd>' + txt(f[1]) + '</dd>'; }).join('') + '</dl></div>' +
+      '<dl class="facts">' + e.facts.map(function (f) { return '<dt>' + txt(f[0]) + '</dt><dd>' + txt(f[1]) + '</dd>'; }).join('') + '</dl></div>' : '') +
+    (APP.app.hero ? '<figure class="slide"><img src="' + esc(APP.app.hero.src) + '" alt="' + esc(APP.app.hero.alt) + '" width="1280" height="719" loading="lazy" decoding="async"></figure>' : '') +
     '<div class="panel"><div class="eyebrow">The arc in four parts</div>' +
-      '<p>' + txt(CONTENT.spine) + '</p>' +
-      '<dl class="facts">' + CONTENT.parts.map(function (p) {
+      '<p>' + txt(APP.spine) + '</p>' +
+      '<dl class="facts">' + APP.parts.map(function (p) {
         return '<dt>' + txt(p.name) + '</dt><dd>' + 'Sessions ' + p.sessions[0] + '–' + p.sessions[p.sessions.length - 1] + '. ' + txt(p.line) + '</dd>';
       }).join('') + '</dl></div>';
 }
 function renderWeekend() {
-  const t = CONTENT.tabs.weekend, day = activeDay();
-  const strip = pickStrip('dayTiles', 'Days', CONTENT.days.map(function (d) {
+  const t = APP.tabs.weekend, day = activeDay();
+  const strip = pickStrip('dayTiles', UI.units, APP.days.map(function (d) {
     return { num: d.short, title: d.name, meta: d.date || d.stage, selected: d.id === activeDayId, call: "selectDay('" + d.id + "')" };
   }));
   document.getElementById('weekendInner').innerHTML =
@@ -4778,9 +6107,9 @@ function renderWeekend() {
 
 /* ═══ Sessions (the raised centre tab): the ten briefs ═══════════════════════ */
 function renderSessions() {
-  const t = CONTENT.tabs.sessions;
+  const t = APP.tabs.sessions;
   const how = '<button class="btn" type="button" onclick="openHowSession()">' + icon('mj-i-info') + 'How a brief works</button>';
-  const groups = CONTENT.days.map(function (d) {
+  const groups = APP.days.map(function (d) {
     const list = sessionsOf(d.id);
     return '<div class="eyebrow eyebrow--rule">' + txt(dayLabel(d)) + '</div>' +
       '<div class="exp-list">' + _crewCards(d.id) + list.map(function (s) {
@@ -4798,7 +6127,7 @@ function renderSessions() {
   document.getElementById('sessionsInner').innerHTML = tabHead(t.eyebrow, t.title, t.lead, how) + groups;
 }
 function openHowSession() {
-  const h = CONTENT.howSession;
+  const h = APP.howSession;
   openSheet({
     title: h.title, icon: 'mj-i-info', auto: true,
     html: '<ol class="steps">' + h.steps.map(function (s, i) {
@@ -4837,6 +6166,12 @@ function openSessionPage(id) {
   _sessionId = id;
   document.getElementById('session-page-bar').textContent = sessionTag(s) + ' · ' + day.name;
   const said = s.cues.length ? '<div class="said wash-metal"><div class="eyebrow">Said from the front</div>' + _points(s.cues) + '</div>' : '';
+  const sl = s.slide;   // the slide the session video ends on, with its words written out beside it
+  const slide = sl ? _block('The closing slide',
+    '<figure class="slide"><img src="' + esc(sl.src) + '" alt="' + esc(sl.alt) + '" width="1100" height="620" loading="lazy" decoding="async"></figure>' +
+    (sl.kind === 'questions'
+      ? '<p class="fine fine--lead">The session ends by putting ' + (sl.lines.length === 2 ? 'these two questions' : 'these questions') + ' to the men.</p><ol class="asks">' + sl.lines.map(function (q) { return '<li>' + txt(q) + '</li>'; }).join('') + '</ol>'
+      : '<p class="fine fine--lead">The session ends on this line.</p>' + sl.lines.map(function (q) { return '<p class="ask">' + txt(q) + '</p>'; }).join(''))) : '';
   const prayers = s.pray.map(function (p, k) { return _sugRow('s:' + s.id + ':' + k, p); }).join('');
   document.getElementById('session-inner').innerHTML =
     '<div class="mo-head">' + seal(s.seal, true) +
@@ -4845,8 +6180,8 @@ function openSessionPage(id) {
       '<div class="meta mo-title">' + txt(s.title) + '</div>' +
       (s.label.indexOf(s.part) === 0 ? '' : '<span class="chip">' + txt('Part ' + partNumber(s.part) + ' · ' + s.part) + '</span>') + '</div>' +
     '<p class="strength">' + txt(s.thesis) + '</p>' + _speakerBlock(s) +
-    '<div class="said wash-metal crew-part"><div class="eyebrow">Your part as crew</div>' + _points(s.crew) +
-      '<button class="btn" type="button" onclick="openBriefPage(\'' + s.day + '\')">' + txt(crewTag(crewDay(s.day))) + icon('mj-i-forward') + '</button></div>' +
+    (s.crew.length ? '<div class="said wash-metal crew-part"><div class="eyebrow">Your part as crew</div>' + _points(s.crew) +
+      '<button class="btn" type="button" onclick="openBriefPage(\'' + s.day + '\')">' + txt(crewTag(crewDay(s.day))) + icon('mj-i-forward') + '</button></div>' : '') +
     _block('What the men will hear', _points(s.hear)) +
     _block('Words they will meet', _terms(s.terms)) +
     _block('In the room', _points(s.room) + said) +
@@ -4859,7 +6194,7 @@ function openSessionPage(id) {
     _block('Pray for the men', '<p class="fine fine--lead">Tap a prayer to add it to your own list, and tap it again to take it off.</p>' +
       '<div class="panel panel--flush"><div class="pray-list">' + prayers + '</div></div>' +
       '<div class="mo-actions"><button class="btn" type="button" onclick="openMyList()">Open my list' + icon('mj-i-forward') + '</button></div>') +
-    _block('What it hands a man', _points(s.practices)) +
+    _block('What it hands a man', _points(s.practices)) + slide +
     _block('Listen for', '<p class="ask">“' + txt(s.line.text) + '”</p><p class="fine">' + txt(s.line.note) + '</p>') +
     _block('Write', '<label class="field-label" for="session-note">A few words on what this session stirs in you, and how you want to pray.</label>' +
       '<textarea class="field" id="session-note" data-note="' + s.id + '" data-store="' + s.day + '" placeholder="Whatever stayed with you.">' + esc(st.notes[s.id] || '') + '</textarea>' +
@@ -4914,11 +6249,11 @@ function openMyList() {
 }
 
 /* ═══ The crew's own work: the leaders' briefings and the consecration ═════════
-   CONTENT.crew.days has one entry per day (four briefings, Thursday to Sunday, plus what they say
-   about getting ready and about the days after). CONTENT.consecration is the prayer the crew prays
+   APP.crew.days has one entry per day (four briefings, Thursday to Sunday, plus what they say
+   about getting ready and about the days after). APP.consecration is the prayer the crew prays
    over the place before the men arrive. Both open in the same full page as a session brief. */
 function crewDay(id) {
-  const list = CONTENT.crew.days;
+  const list = APP.crew.days;
   for (let i = 0; i < list.length; i++) if (list[i].day === id) return list[i];
   return null;
 }
@@ -4932,15 +6267,15 @@ function _expCard(ic, eyebrow, title, desc, call) {
 }
 /* The crew's cards at the head of a day in the Sessions list. */
 function _crewCards(dayId) {
-  const c = crewDay(dayId), k = CONTENT.consecration;
-  const dp = CONTENT.dailyPrayer;
+  const c = crewDay(dayId), k = APP.consecration;
+  const dp = APP.dailyPrayer;
   return _expCard('mj-i-flame', dp.when, dp.label, dp.short, 'openDailyPrayer()') +
     (dayId === 'thu' ? _expCard('mj-s-cross', k.when, k.label, k.short, 'openConsecration()') : '') +
     (c ? _expCard('mj-i-person', crewTag(c) + ' · ' + c.when, c.label, c.title, "openBriefPage('" + dayId + "')") : '');
 }
 /* The same, as rows at the head of a day's timeline in Weekend. */
 function _crewRows(day) {
-  const c = crewDay(day.id), k = CONTENT.consecration;
+  const c = crewDay(day.id), k = APP.consecration;
   const row = function (sealId, when, title, feel, call) {
     return '<li class="tl-row"><span class="tl-time"></span><button class="card tl-moment" type="button" onclick="' + call + '">' + seal(sealId) +
       '<span class="tl-text"><span class="tl-when">' + txt(when) + '</span><span class="tl-title">' + txt(title) + '</span><span class="tl-feel">' + txt(feel) + '</span></span>' +
@@ -4990,11 +6325,11 @@ function openBriefPage(dayId) {
     _block('Your short list', '<div class="panel panel--flush"><div class="pray-list">' + _rhythmRows(c) + '</div></div>' +
       '<div class="mo-actions"><button class="btn" type="button" onclick="openDailyPrayer()">Open the daily prayer' + icon('mj-i-forward') + '</button>' +
       (dayId === 'before' || dayId === 'thu' ? '<button class="btn" type="button" onclick="openConsecration()">Open the consecration' + icon('mj-i-forward') + '</button>' : '') + '</div>') +
-    (list.length ? _block(list.length === 1 ? 'The session this day' : 'The sessions this day', '<div class="panel panel--flush"><div class="row-list">' + list.map(_sessionRow).join('') + '</div></div>') : '') +
-    '<p class="fine fine--foot">' + txt(CONTENT.crew.note) + '</p>');
+    (list.length ? _block(list.length === 1 ? 'The session this ' + UI.unit : 'The sessions this ' + UI.unit, '<div class="panel panel--flush"><div class="row-list">' + list.map(_sessionRow).join('') + '</div></div>') : '') +
+    '<p class="fine fine--foot">' + txt(APP.crew.note) + '</p>');
 }
 function openDailyPrayer() {
-  const dp = CONTENT.dailyPrayer;
+  const dp = APP.dailyPrayer;
   _pagePush('prayer', '');
   _openPage(dp.label,
     '<div class="mo-head">' + seal('mj-mark', true) +
@@ -5003,7 +6338,7 @@ function openDailyPrayer() {
     '<div class="prayer-text">' + dp.paragraphs.map(function (p) { return '<p>' + txt(p) + '</p>'; }).join('') + '</div>');
 }
 function openConsecration() {
-  const k = CONTENT.consecration;
+  const k = APP.consecration;
   _pagePush('consecration', '');
   _openPage(k.label + ' · ' + k.when,
     '<div class="mo-head">' + seal('mj-s-cross', true) +
@@ -5023,7 +6358,7 @@ function openConsecration() {
 }
 /* Pray > Consecration: the pattern at a glance, to pray through on site. */
 function _consecratePanel() {
-  const k = CONTENT.consecration;
+  const k = APP.consecration;
   return '<div class="panel"><div class="eyebrow">' + txt(k.when) + '</div>' +
       '<h2 class="panel-title">' + txt(k.label) + '</h2><p>' + txt(k.thesis) + '</p></div>' +
     '<div class="acc-list">' + k.movements.map(function (m, i) {
@@ -5037,14 +6372,14 @@ function _consecratePanel() {
       '</div>';
     }).join('') + '</div>' +
     '<div class="panel"><p>' + txt(k.length) + '</p></div>' +
-    '<div class="panel panel--flush"><div class="panel-head"><div class="eyebrow">' + txt(CONTENT.pray.suggest.title) + '</div>' +
+    '<div class="panel panel--flush"><div class="panel-head"><div class="eyebrow">' + txt(APP.pray.suggest.title) + '</div>' +
       '<h2 class="panel-title">Carry it on your list</h2></div>' +
       '<div class="pray-list">' + k.pray.map(function (p, i) { return _sugRow('c:k:' + i, p); }).join('') + '</div>' +
       '<div class="deck-foot"><button class="btn" type="button" onclick="openConsecration()">Read the whole pattern' + icon('mj-i-forward') + '</button></div></div>';
 }
 /* Prep > Today: the day's briefing in short, and the short list. */
 function _crewToday(c) {
-  const dp = CONTENT.dailyPrayer;
+  const dp = APP.dailyPrayer;
   return '<div class="exp-list">' + _expCard('mj-i-flame', dp.when, dp.label, dp.short, 'openDailyPrayer()') + '</div>' +
     '<div class="panel"><div class="eyebrow">' + txt(crewTag(c) + ' · ' + c.when) + '</div>' +
       '<h2 class="panel-title">' + txt(c.label + ': ' + c.title) + '</h2><p>' + txt(c.thesis) + '</p>' + _holdLines(c) +
@@ -5057,7 +6392,7 @@ function _crewToday(c) {
 }
 /* Prep > Briefings: all of them, and how they build. */
 function _briefingsView() {
-  const cr = CONTENT.crew, k = CONTENT.consecration;
+  const cr = APP.crew, k = APP.consecration;
   const row = function (num, title, call) {
     return '<button class="list-row" type="button" onclick="' + call + '"><span class="row-num">' + num + '</span>' +
       '<span class="row-title">' + txt(title) + '</span>' + icon('mj-i-chevron') + '</button>';
@@ -5094,13 +6429,13 @@ function prayBySrc(src) {
   return null;
 }
 function starterById(id) {
-  const list = CONTENT.pray.starters;
+  const list = APP.pray.starters;
   for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   return null;
 }
 function sugText(src) {
   const p = String(src).split(':'), k = parseInt(p[2], 10);
-  const from = p[0] === 's' ? sessionById(p[1]) : (p[0] === 't' ? starterById(p[1]) : (p[0] === 'c' ? CONTENT.consecration : null));
+  const from = p[0] === 's' ? sessionById(p[1]) : (p[0] === 't' ? starterById(p[1]) : (p[0] === 'c' ? APP.consecration : null));
   const list = from ? (p[0] === 't' ? from.points : from.pray) : null;
   return list && typeof list[k] === 'string' ? list[k] : null;
 }
@@ -5109,7 +6444,7 @@ function addPrayerItem(text, src) {
   prayList.seq += 1;
   prayList.items.unshift({ id: prayList.seq, text: text, src: src || '', done: false });
 }
-function _sugChip(on) { return on ? icon('mj-i-check') + txt(CONTENT.pray.suggest.added) : 'Add'; }
+function _sugChip(on) { return on ? icon('mj-i-check') + txt(APP.pray.suggest.added) : 'Add'; }
 function _sugRow(src, text) {
   const on = !!prayBySrc(src);
   return '<button class="list-row sug-row" type="button" data-sug="' + src + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="toggleSuggestion(this)">' +
@@ -5184,7 +6519,7 @@ function _sheetClosed() {
   _focusEl(document.querySelector('[data-edit="' + id + '"]') || document.querySelector('#deckPanel .row-edit') || document.querySelector('#prayDecks [aria-selected="true"]'));
 }
 function _myListPanel() {
-  const m = CONTENT.pray.mine, items = prayList.items;
+  const m = APP.pray.mine, items = prayList.items;
   const rows = items.map(function (it) {
     return '<div class="list-row pray-row' + (it.done ? ' is-asked' : '') + '">' +
       '<label class="pray-tick"><input class="q-check" type="checkbox" data-pray="' + it.id + '"' + (it.done ? ' checked' : '') + '>' +
@@ -5206,10 +6541,10 @@ function _myListPanel() {
         : '<div class="deck-foot"><p class="pray-empty">' + txt(m.empty) + '</p>' +
           '<button class="btn" type="button" onclick="selectDeck(\'' + activeDayId + '\')">See suggestions' + icon('mj-i-forward') + '</button></div>') +
     '</div>' +
-    '<p class="fine">' + txt(CONTENT.privacy) + '</p>';
+    '<p class="fine">' + txt(APP.privacy) + '</p>';
 }
 function _suggestPanel(deck) {
-  const sg = CONTENT.pray.suggest, day = dayById(deck);
+  const sg = APP.pray.suggest, day = dayById(deck);
   let groups = [], title;
   if (deck === 'crew') {
     title = 'The crew and the team';
@@ -5240,10 +6575,10 @@ function _deckMeta(d) {
   return list.length === 1 ? 'Session ' + list[0].n : 'Sessions ' + list[0].n + '–' + list[list.length - 1].n;
 }
 function renderPray() {
-  const t = CONTENT.tabs.pray, deck = prayDeck();
-  const tiles = [{ num: 'Mine', title: CONTENT.pray.mine.title, meta: 'Your own', selected: deck === 'mine', call: "selectDeck('mine')" },
-      { num: 'First', title: CONTENT.consecration.label, meta: CONTENT.consecration.when, selected: deck === 'consecrate', call: "selectDeck('consecrate')" }]
-    .concat(CONTENT.days.map(function (d) {
+  const t = APP.tabs.pray, deck = prayDeck();
+  const tiles = [{ num: 'Mine', title: APP.pray.mine.title, meta: 'Your own', selected: deck === 'mine', call: "selectDeck('mine')" },
+      { num: 'First', title: APP.consecration.label, meta: APP.consecration.when, selected: deck === 'consecrate', call: "selectDeck('consecrate')" }]
+    .concat(APP.days.map(function (d) {
       return { num: d.short, title: d.name, meta: _deckMeta(d), selected: deck === d.id, call: "selectDeck('" + d.id + "')" };
     }))
     .concat([{ num: 'Crew', title: 'Crew and team', meta: 'Suggestions', selected: deck === 'crew', call: "selectDeck('crew')" }]);
@@ -5272,7 +6607,7 @@ function _pick(list, key, prefKey) {
 }
 function _prepToday() {
   const day = activeDay(), st = dayState(day.id), list = sessionsOf(day.id);
-  const days = '<div class="chip-row" role="group" aria-label="Day">' + CONTENT.days.map(function (d) {
+  const days = '<div class="chip-row" role="group" aria-label="' + esc(UI.group) + '">' + APP.days.map(function (d) {
     return '<button class="chip' + (d.id === day.id ? ' active' : '') + '" type="button" aria-pressed="' + (d.id === day.id ? 'true' : 'false') + '" onclick="selectDay(\'' + d.id + '\')">' + txt(d.short) + '</button>';
   }).join('') + '</div>';
   const prompts = day.prep.map(function (p) {
@@ -5287,13 +6622,13 @@ function _prepToday() {
   return days + (c ? _crewToday(c) : '') +
     _versePanel(day.verse) + prompts +
     (list.length ? '<div class="panel panel--flush"><div class="panel-head"><div class="eyebrow">Know what is coming</div>' +
-      '<h2 class="panel-title">' + (list.length === 1 ? 'The brief for ' : 'The briefs for ') + txt(day.name) + '</h2></div>' +
+      '<h2 class="panel-title">' + (list.length === 1 ? 'The brief for ' : 'The briefs for ') + txt(day.long || day.name) + '</h2></div>' +
       '<div class="row-list">' + list.map(_sessionRow).join('') + '</div></div>' : '') +
-    '<p class="fine">' + txt(CONTENT.privacy) + '</p>';
+    '<p class="fine">' + txt(APP.privacy) + '</p>';
 }
 /* What he has written, day by day: [{ day, entries: [{ title, meta, text }] }], empty days left out. */
 function journalDays() {
-  return CONTENT.days.map(function (d) {
+  return APP.days.map(function (d) {
     const st = dayState(d.id), entries = [];
     d.prep.forEach(function (p) {
       const v = String(st.prep[p[0]] || '').trim();
@@ -5308,7 +6643,7 @@ function journalDays() {
 }
 function journalText() {
   const n = myName();
-  let out = (n ? n + '’s journal' : 'Journal') + ' · ' + CONTENT.app.name + '\n\n';
+  let out = (n ? n + '’s journal' : 'Journal') + ' · ' + APP.app.name + '\n\n';
   journalDays().forEach(function (x) {
     out += dayLabel(x.day).toUpperCase() + '\n\n';
     x.entries.forEach(function (e) { out += e.title + ' (' + e.meta + ')\n' + e.text + '\n\n'; });
@@ -5316,7 +6651,7 @@ function journalText() {
   return out;
 }
 function _journalView() {
-  const j = CONTENT.journal, days = journalDays(), n = myName();
+  const j = APP.journal, days = journalDays(), n = myName();
   const body = days.map(function (x) {
     return '<div class="eyebrow eyebrow--rule">' + txt(dayLabel(x.day)) + '</div>' +
       x.entries.map(function (e) {
@@ -5329,10 +6664,10 @@ function _journalView() {
       ? body + '<div class="mo-actions"><button class="btn" type="button" onclick="copyJournal(this)">' + txt(j.copy) + '</button></div>'
       : '<div class="panel empty">' + icon('mj-i-edit') + '<p class="entry-empty">' + txt(j.empty) + '</p>' +
         '<button class="btn" type="button" onclick="selectTopic(\'today\')">Write' + icon('mj-i-forward') + '</button></div>') +
-    '<p class="fine">' + txt(CONTENT.privacy) + '</p>';
+    '<p class="fine">' + txt(APP.privacy) + '</p>';
 }
 function copyJournal(btn) {
-  const label = CONTENT.journal.copy;
+  const label = APP.journal.copy;
   const done = function (text) { btn.textContent = text; setTimeout(function () { btn.textContent = label; }, 2200); };
   try {
     // called straight from the click, with no await before it
@@ -5340,22 +6675,23 @@ function copyJournal(btn) {
   } catch (e) { done('Copy isn’t available here'); }
 }
 function _wordsView() {
-  const w = CONTENT.words;
+  const w = APP.words;
   return '<div class="panel"><div class="eyebrow">Glossary</div><p>' + txt(w.lead) + '</p></div>' +
-    '<div class="panel"><div class="eyebrow">The whole weekend</div>' + _terms(w.weekend) + '</div>' +
-    CONTENT.sessions.map(function (s) {
+    '<div class="panel"><div class="eyebrow">' + txt(UI.whole) + '</div>' + _terms(w.weekend) + '</div>' +
+    APP.sessions.map(function (s) {
       return '<div class="panel"><div class="eyebrow">' + txt(sessionTag(s) + ' · ' + s.slot) + '</div>' +
         '<h2 class="panel-title">' + txt(s.label) + '</h2>' + _terms(s.terms) + '</div>';
     }).join('');
 }
 function _firstView() {
-  const f = CONTENT.first;
+  const f = APP.first;
+  if (!f) return '';                                  // Wild at Heart is the first weekend: nothing came before it
   return '<div class="panel"><div class="eyebrow">What came before</div>' +
     '<h2 class="panel-title">' + txt(f.title) + '</h2><p>' + txt(f.lead) + '</p></div>' +
     '<div class="panel">' + _terms(f.items) + '</div>';
 }
 function _practicesView() {
-  const p = CONTENT.practices;
+  const p = APP.practices;
   return '<div class="panel panel--flush"><div class="panel-head"><div class="eyebrow">Practices and prayers</div>' +
     '<h2 class="panel-title">' + txt(p.title) + '</h2><p>' + txt(p.lead) + '</p></div>' +
     '<div class="row-list">' + p.items.map(function (it) {
@@ -5365,9 +6701,9 @@ function _practicesView() {
     }).join('') + '</div></div>';
 }
 function renderPrep() {
-  const t = CONTENT.tabs.prep, cur = _pick(CONTENT.topics, 'id', 'workcrew27-topic');
-  const strip = pickStrip('topicTiles', 'Prep topics', CONTENT.topics.map(function (p) {
-    return { icon: p.icon, title: p.id === 'today' && activeDayId !== dayFromDate() ? 'Your day' : p.title, meta: p.meta, selected: p === cur, call: "selectTopic('" + p.id + "')" };
+  const t = APP.tabs.prep, cur = _pick(APP.topics, 'id', 'workcrew27-topic');
+  const strip = pickStrip('topicTiles', 'Prep topics', APP.topics.map(function (p) {
+    return { icon: p.icon, title: p.id === 'today' && dayFromDate() !== null && activeDayId !== dayFromDate() ? 'Your day' : p.title, meta: p.meta, selected: p === cur, call: "selectTopic('" + p.id + "')" };
   }), true);
   let panel;
   if (cur.id === 'journal') panel = _journalView();
@@ -5392,15 +6728,57 @@ function goPrep(id) {
    words are set from CONTENT here so the copy lives in one place. */
 function fillStatic() {
   const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
-  set('heroEyebrow', CONTENT.event.dates);
-  set('heroLead', CONTENT.app.tagline);
-  set('profile-lead', CONTENT.app.tagline);
-  set('profile-me-label', CONTENT.welcome.nameLabel);
-  set('profile-privacy', CONTENT.privacy);
+  set('heroEyebrow', APP.app.eyebrow || APP.event.dates);
+  set('heroLead', APP.app.tagline);
+  _fillSpace();
+  set('profile-lead', APP.app.tagline);
+  set('profile-me-label', APP.welcome.nameLabel);
+  set('profile-privacy', APP.privacy);
   const steps = document.getElementById('profile-steps');
-  if (steps) steps.innerHTML = CONTENT.welcome.steps.map(function (s, i) {
+  if (steps) steps.innerHTML = APP.welcome.steps.map(function (s, i) {
     return '<li><span class="step-num">' + pad2(i + 1) + '</span><span><b>' + txt(s[0]) + '</b><span class="step-text">' + txt(s[1]) + '</span></span></li>';
   }).join('');
+}
+/* Everything in the static markup that names the space: the title, the wordmarks, the hero, the
+   Weekend tab's label, the banner page's note, and the menu item that crosses to the other space. */
+function _fillSpace() {
+  const name = APP.app.name, mark = APP.app.mark;
+  const q = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+  const text = function (sel, t) { q(sel, function (el) { el.textContent = t; }); };
+  document.title = name;
+  text('.app-title-a, .rail-word-a', mark[0]);
+  text('.app-title-b, .rail-word-b', mark[1]);
+  text('.hero-h1, #theme-body .banner-intro .guide-eyebrow', name);
+  q('.app-mark', function (el) { el.setAttribute('aria-label', name); });
+  q('.rail-brand', function (el) { el.setAttribute('aria-label', name + ', home'); });
+  q('.nav-tab[data-section="weekend"]', function (el) {
+    el.setAttribute('aria-label', UI.navWeekend);
+    el.querySelector('.nav-label').textContent = UI.navWeekend;
+  });
+  if (UI.bannerNote) text('#theme-body .banner-intro .guide-lead', UI.bannerNote);
+  const h = APP.app.hero, bg = document.getElementById('heroSlideshow');
+  if (h && bg) bg.innerHTML = '<img class="hero-slide active" src="' + esc(h.wide || h.src) + '" alt="' + esc(h.wideAlt || h.alt) + '" decoding="async">';
+  // the crossing: "WAH" in the main app, "Return to WorkCrew" in Wild at Heart
+  const ic = SPACE === 'wah' ? '#mj-i-back' : '#mj-i-forward';
+  q('#spaceMenuItem, #railSpace', function (el) {
+    el.querySelector('use').setAttribute('href', ic);
+    el.querySelector('.header-menu-label, .rail-util-label').textContent = UI.switchLabel;
+    el.setAttribute('title', UI.switchHint);
+    if (el.id === 'railSpace') el.setAttribute('aria-label', UI.switchLabel);
+  });
+  document.documentElement.classList.add('mj-filled');
+}
+/* Cross to the other space. The page is loaded again so that nothing drawn from one content can
+   stay on screen in the other; the load that follows lands on Home (see initNav). */
+function switchSpace() {
+  flushSave();
+  closeHeaderMenu();
+  if (!lsSet('workcrew27-space', SPACE === 'wah' ? 'main' : 'wah')) {            // storage is blocked: stay where we are, and say why
+    openSheet({ title: 'Staying here', icon: 'mj-i-info', auto: true, html: '<p class="share">This device is not letting the app save, so it cannot cross over right now.</p>' });
+    return;
+  }
+  lsSet('workcrew27-space-fresh', '1');
+  location.reload();
 }
 function renderAll() {
   renderHome(); renderWeekend(); renderSessions(); renderPray(); renderPrep();
@@ -5514,6 +6892,7 @@ function railUtil(which) {
   if (which === 'profile') openProfilePage();
   else if (which === 'theme') openThemePage();
   else if (which === 'mono') toggleMono();
+  else if (which === 'space') switchSpace();
 }
 /* The rail's share of the ONE Escape handler (the last, innermost-chrome layer). */
 function railEscape() {
