@@ -58,6 +58,11 @@
 <style>
 /* ── Type stacks (declared once; every rule refers to these variables) ── */
 :root {
+  /* The top inset every bar and page uses. --mj-top-extra is added on iPhone and iPad, where the
+     system softens (blurs) a strip of the page under the status bar that reaches a little below
+     the safe-area inset; the extra room keeps the header's own content clear of that strip. */
+  --mj-top-extra: 0px;
+  --mj-sat: calc(env(safe-area-inset-top, 0px) + var(--mj-top-extra));
   --font-mono: 'Source Code Pro', ui-monospace, Menlo, monospace;
   --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -311,6 +316,7 @@
 /* ── Reset & Base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+html, body { overscroll-behavior-x: none; }   /* Android's own sideways history swipe would step a second time beside the app's */
 body {
   font-family: var(--font-sans);
   /* The theme chrome, not the page colour: iOS Home Screen apps tint the fade under the status bar
@@ -334,7 +340,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; color: inherit;
 .content {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   background: var(--md-sys-color-background);                        /* the page (see body) */
-  min-height: calc(100dvh - 56px - env(safe-area-inset-top, 0px));    /* + the top bar = one screen */
+  min-height: calc(100dvh - 56px - var(--mj-sat));    /* + the top bar = one screen */
   transition: background 0.3s;
 }
 .section { display: none; }
@@ -500,8 +506,8 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   background: var(--mj-chrome);
   color: var(--mj-on-chrome);
   box-shadow: var(--md-sys-elevation-2);
-  height: calc(56px + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 8px 0 16px;
+  height: calc(56px + var(--mj-sat));
+  padding: var(--mj-sat) 8px 0 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -556,7 +562,7 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
 @keyframes mjMenuDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .header-menu {
   position: fixed;
-  top: calc(56px + env(safe-area-inset-top, 0px) + 6px);
+  top: calc(56px + var(--mj-sat) + 6px);
   right: 8px;
   width: min(260px, calc(100vw - 16px));
   z-index: 1200;
@@ -868,7 +874,7 @@ html.mj-onboarding .overlay-app-bar-title { padding-left: 12px; }   /* no Back b
   display: none;
   position: fixed; inset: 0; z-index: 4900;
   flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  padding: calc(20px + env(safe-area-inset-top, 0px)) 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: calc(20px + var(--mj-sat)) 24px calc(20px + env(safe-area-inset-bottom, 0px));
   background: radial-gradient(120% 90% at 50% 38%, var(--mj-house) 0%, var(--mj-ink) 72%);
   color: var(--mj-on-chrome);
   overflow-y: auto;
@@ -902,6 +908,13 @@ html.mj-locked, html.mj-locked body { overflow: hidden; }
 @keyframes lockShake { 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .lock.shake .lock-dots { animation: none; } }
 
+@supports (-webkit-touch-callout: none) {
+  :root { --mj-top-extra: 16px; }
+}
+/* A page restored by the phone's own back or forward gesture appears at once: the system has
+   already played its slide, and a second one from the app would follow it. */
+html.mj-nav-instant .page-overlay { transition: none !important; }
+
 /* ── Body scroll lock (set by openThemePage, cleared by closeThemePage) ── */
 html.mj-overlay-open,
 html.mj-overlay-open body { overflow: hidden; }
@@ -931,9 +944,9 @@ html.mj-overlay-open body { overflow: hidden; }
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  min-height: calc(56px + var(--mj-sat));
   padding: 4px 12px 4px 4px;
-  padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  padding-top: calc(4px + var(--mj-sat));
   background: var(--mj-chrome);
   color: var(--mj-on-chrome);
   box-shadow: var(--md-sys-elevation-2);
@@ -1601,7 +1614,7 @@ textarea.field--low { min-height: 76px; }
     container: page / inline-size;
     background: none; min-height: 0;
     margin-left: var(--rail-push);
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--mj-sat);
     padding-bottom: 0;
     transition: margin-left 0.26s cubic-bezier(0.2, 0, 0, 1);
   }
@@ -1611,7 +1624,7 @@ textarea.field--low { min-height: 76px; }
     top: 0; bottom: 0; left: 0; right: auto;
     width: var(--rail-w); height: auto;
     flex-direction: column; align-items: stretch; gap: 4px;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px);
+    padding: calc(var(--mj-sat) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 14px);
     box-shadow: 1px 0 0 rgba(0,0,0,0.14);
     overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
     transition: width 0.26s cubic-bezier(0.2, 0, 0, 1), background 0.3s, box-shadow 0.26s;
@@ -1762,12 +1775,12 @@ textarea.field--low { min-height: 76px; }
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: 1fr auto auto 1fr;
-    min-height: calc(100dvh - env(safe-area-inset-top, 0px));
+    min-height: calc(100dvh - var(--mj-sat));
   }
   .home-hero {
     grid-column: 1; grid-row: 1 / -1; align-self: start;
-    position: sticky; top: env(safe-area-inset-top, 0px);
-    height: calc(100dvh - env(safe-area-inset-top, 0px)); min-height: 0;
+    position: sticky; top: var(--mj-sat);
+    height: calc(100dvh - var(--mj-sat)); min-height: 0;
   }
   .home-hero-content { padding: 0 48px 56px; }
   .hero-h1 { font-size: clamp(44px, 5.2cqi, 76px); }
@@ -1782,7 +1795,7 @@ textarea.field--low { min-height: 76px; }
   .section-inner:has(> .pick-strip) > .tab-head { grid-column: 1 / -1; }
   
   .section-inner > .pick-strip {
-    grid-column: 1; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+    grid-column: 1; position: sticky; top: calc(var(--mj-sat) + 16px);
     display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; padding: 0; margin: 0;
   }
   .section-inner > .pick-strip .pick-tile { width: 100%; min-height: 0; flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; }
@@ -1955,6 +1968,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   html[data-mono="1"] .bottom-nav { border-top: 0; border-right: 1px solid #000000; }
   html[data-mono="1"] .rail-util:hover { background: transparent; box-shadow: inset 0 0 0 1px #FFFFFF; }
 }
+
 </style>
 <script>
 /* The browser bar takes the chosen banner's chrome as soon as the tokens exist, before the body is parsed. */
@@ -5406,6 +5420,7 @@ function goToTab(name) {
   else if (name === 'prep') renderPrep();
   _revealSelected(sec);
   if (strand) _focusEl(tab);                          // the button that was pressed is in a section now hidden
+  navCommit();
   try { document.dispatchEvent(new CustomEvent('mj:tab', { detail: { name: name } })); } catch (e) {}
 }
 function getActiveTab() { return activeSection; }
@@ -5664,6 +5679,7 @@ function _showOverlay(el, focusTarget) {
     // a browser that still reports the overlay hidden mid-transition refuses focus; retry after the slide
     setTimeout(function () { if (el.classList.contains('open')) _focusEl(focusTarget); }, 360);
   }
+  navCommit();
 }
 function _hideOverlay(el, returnTo) {
   el.classList.remove('open');
@@ -5678,6 +5694,7 @@ function _hideOverlay(el, returnTo) {
   if (!restored && document.activeElement && el.contains(document.activeElement)) {
     try { document.activeElement.blur(); } catch (e) {}
   }
+  navCommit();
 }
 
 /* ═══ Banner page (the theme picker) — reached from the menu; every user starts on The Four Words ═══ */
@@ -5766,6 +5783,187 @@ function closeProfilePage() {
   _profileReturnFocus = null;
   _hideOverlay(el, target);
   renderAll();                                        // the name heads the journal
+}
+
+/* ═══ Page history: back and forward ══════════════════════════════════════════
+   Every place a man can be (a tab, or a full page over it) is one entry in the browser's own
+   history, so the phone's back and forward gestures, a browser's buttons and Android's back
+   all step through the app instead of leaving it. An entry holds a snapshot: the tab, which
+   overlay is open, and the pages stacked inside the session overlay.
+   · navCommit() is called after anything that moves him. It waits for the end of the current
+     turn, so several moves made together (close a page, change tab) become one entry.
+   · A move that lands where the previous entry already is (the app's own Back button, Escape)
+     steps the history back instead of adding an entry, so forward can return to what was closed.
+   · popstate puts the screen where the entry says (_navRestore).
+   · initSwipe adds the same two gestures for a swipe that starts at the side of the screen, for
+     the installed app, where the system may not offer them. When the system does take the swipe
+     it cancels the touch, and a cancelled touch does nothing here, so the two never both act. */
+let _navI = 0, _navMax = 0, _navList = [], _navRestoring = false, _navQueued = false;
+let _navAwait = null, _navAgain = false, _navY = 0, _navAnimate = false, _navTops = {};
+function _navHeld() {
+  const c = document.documentElement.classList;
+  return c.contains('mj-onboarding') || c.contains('mj-locked') || c.contains('mj-splash');
+}
+function _navSnap() {
+  const over = overlayIsOpen('session-page') ? 'pages' : overlayIsOpen('profile-page') ? 'profile' : themePageIsOpen() ? 'theme' : '';
+  return { tab: activeSection, over: over, y: 0,
+    stack: over === 'pages' ? _pageStack.map(function (p) { return { kind: p.kind, id: p.id }; }) : [] };
+}
+function _navKey(s) {
+  if (!s) return '';
+  return s.tab + '|' + s.over + '|' + (s.stack || []).map(function (p) { return p.kind + ':' + p.id; }).join('>');
+}
+function _navWrite(push) {
+  const st = { wc: SPACE, i: _navI, s: _navList[_navI] };
+  try {
+    if (push) history.pushState(st, ''); else history.replaceState(st, '');
+    return true;
+  } catch (e) { return false; }
+}
+function navCommit() {
+  if (_navRestoring || _navQueued) return;
+  _navQueued = true;
+  Promise.resolve().then(_navFlush);
+}
+function _navFlush() {
+  _navQueued = false;
+  if (_navRestoring || !_navList[_navI]) return;
+  if (_navAwait) { _navAgain = true; return; }        // our own step back has not landed yet
+  if (_navHeld()) return;                             // the welcome page and the passcode are not places to return to
+  const s = _navSnap(), k = _navKey(s);
+  if (k === _navKey(_navList[_navI])) return;
+  // only a page closed on the same tab steps back; a tab change is always a new entry
+  if (_navI > 0 && s.tab === _navList[_navI].tab && k === _navKey(_navList[_navI - 1])) {
+    _navI--;
+    _navAwait = setTimeout(_navLanded, 1000);         // never left waiting if the browser stays silent
+    try { history.back(); } catch (e) { _navLanded(); }
+    return;
+  }
+  _navList[_navI].y = _navY;                          // where he was on the tab he is leaving
+  _navWrite(false);
+  _navI++;
+  _navList.length = _navI;
+  _navList[_navI] = s;
+  if (_navWrite(true)) { _navMax = _navI; return; }
+  _navI--;                                            // the browser refused the entry: stay as we were
+  _navList.length = _navI + 1;
+}
+function _navLanded() {
+  if (_navAwait) clearTimeout(_navAwait);
+  _navAwait = null;
+  if (_navAgain) { _navAgain = false; navCommit(); }
+}
+function _navRestore(s) {
+  const root = document.documentElement, body = document.getElementById('session-body');
+  const animate = _navAnimate;
+  _navAnimate = false;
+  _navRestoring = true;
+  if (!animate) root.classList.add('mj-nav-instant');
+  try {
+    if (_pageStack.length && overlayIsOpen('session-page')) {   // so each page is found again where he left it
+      _pageStack.forEach(function (p, i) { _navTops[p.kind + ':' + p.id] = i === _pageStack.length - 1 ? body.scrollTop : p.top; });
+    }
+    if (isSheetOpen()) closeSheet();
+    closeHeaderMenu();
+    flushSave();
+    const stack = s.over === 'pages' ? (s.stack || []).filter(_pageValid) : [];
+    const over = s.over === 'pages' && !stack.length ? '' : s.over;
+    if (over !== 'pages' && overlayIsOpen('session-page')) closeSessionPage(true);
+    if (over !== 'profile' && overlayIsOpen('profile-page')) closeProfilePage();
+    if (over !== 'theme' && themePageIsOpen()) closeThemePage();
+    const tabChanged = s.tab !== activeSection && !!document.getElementById('section-' + s.tab);
+    if (tabChanged) goToTab(s.tab);
+    if (over === 'theme') { if (!themePageIsOpen()) openThemePage(); }
+    else if (over === 'profile') { if (!overlayIsOpen('profile-page')) openProfilePage(); }
+    else if (over === 'pages') {
+      const top = stack[stack.length - 1];
+      _pageOpen(top);
+      _pageStack = stack.map(function (p) { return { kind: p.kind, id: p.id, top: _navTops[p.kind + ':' + p.id] || 0 }; });
+      body.scrollTop = _navTops[top.kind + ':' + top.id] || 0;
+    }
+    if (!over && tabChanged) { window.scrollTo(0, s.y || 0); _navY = s.y || 0; }
+  } finally {
+    _navRestoring = false;
+    if (!animate) requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('mj-nav-instant'); }); });
+  }
+}
+function _onPopState(e) {
+  if (_navAwait) { _navLanded(); return; }            // our own step back: the screen is already there
+  const st = e.state;
+  if (_navHeld() || !st || st.wc !== SPACE || !st.s || typeof st.i !== 'number') {
+    // an entry from the other space, or from before the app kept a history: make it this place
+    const other = !!(st && typeof st.wc === 'string' && st.wc !== SPACE);   // the other space's entries are the floor: swipes stop here
+    _navI = !other && st && typeof st.i === 'number' && st.i >= 0 ? st.i : 0;
+    if (other) { _navMax = 0; _navList = []; }
+    if (_navI > _navMax) _navMax = _navI;
+    _navList[_navI] = _navSnap();
+    _navWrite(false);
+    return;
+  }
+  _navI = st.i;
+  if (_navI > _navMax) _navMax = _navI;
+  _navList[_navI] = st.s;
+  _navRestore(st.s);
+  if (_navKey(_navSnap()) !== _navKey(st.s)) { _navList[_navI] = _navSnap(); _navWrite(false); }   // part of it no longer exists
+}
+/* One step back (-1) or forward (1), as a side swipe asks for it. */
+function navStep(d) {
+  if (_navHeld()) return;
+  if (d < 0 && isSheetOpen()) { closeSheet(); return; }
+  if (d < 0 && isHeaderMenuOpen()) { closeHeaderMenu(); return; }
+  if (d < 0 ? _navI <= 0 : _navI >= _navMax) return;  // nothing that way: never step out of the app
+  _navAnimate = true;
+  setTimeout(function () { _navAnimate = false; }, 700);
+  try { if (d < 0) history.back(); else history.forward(); } catch (e) {}
+}
+/* True when the touch began on something that itself scrolls sideways in the swipe's direction. */
+function _scrollsSideways(el, dir) {
+  for (; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+    if (el.scrollWidth - el.clientWidth < 2) continue;
+    const ox = getComputedStyle(el).overflowX;
+    if (ox !== 'auto' && ox !== 'scroll') continue;
+    if (dir < 0 ? el.scrollLeft > 1 : el.scrollLeft < el.scrollWidth - el.clientWidth - 1) return true;
+  }
+  return false;
+}
+const NAV_EDGE = 28, NAV_TRAVEL = 64;                 // px: how near the side a swipe must start, and how far it must go
+function initSwipe() {
+  let t = null;
+  document.addEventListener('touchstart', function (e) {
+    t = null;
+    if (!e.touches || e.touches.length !== 1 || _navHeld()) return;
+    const p = e.touches[0], w = window.innerWidth;
+    const dir = p.clientX <= NAV_EDGE ? -1 : p.clientX >= w - NAV_EDGE ? 1 : 0;   // from the left edge is back, from the right is forward
+    if (!dir || _scrollsSideways(e.target, dir)) return;
+    t = { dir: dir, x: p.clientX, y: p.clientY, at: e.timeStamp };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) { if (t && e.touches && e.touches.length > 1) t = null; }, { passive: true });
+  document.addEventListener('touchcancel', function () { t = null; }, { passive: true });   // the system took the swipe for itself
+  document.addEventListener('touchend', function (e) {
+    const s = t, p = e.changedTouches && e.changedTouches[0];
+    t = null;
+    if (!s || !p || (e.touches && e.touches.length)) return;
+    const dx = (p.clientX - s.x) * -s.dir, dy = Math.abs(p.clientY - s.y);   // dx > 0 is travel in from the edge
+    if (dx < NAV_TRAVEL || dy > dx * 0.6 || e.timeStamp - s.at > 800) return;
+    navStep(s.dir);
+  }, { passive: true });
+}
+function initHistory() {
+  if (!window.history || typeof history.pushState !== 'function') return;
+  const st = history.state;
+  const mine = !!(st && st.wc === SPACE && typeof st.i === 'number' && st.i >= 0);
+  _navI = mine ? st.i : 0;                            // a reload keeps its place in the list; a crossing starts a new one
+  _navMax = _navI;
+  if (mine && st.s && !_navHeld()) {                  // a reload comes back to the page that was open
+    _navList[_navI] = st.s;
+    _navRestore(st.s);
+  }
+  if (!_navList[_navI] || _navKey(_navSnap()) !== _navKey(_navList[_navI])) { _navList[_navI] = _navSnap(); _navWrite(false); }
+  window.addEventListener('popstate', _onPopState);
+  window.addEventListener('scroll', function () {
+    if (!_navRestoring && !document.documentElement.classList.contains('mj-overlay-open')) _navY = window.scrollY;
+  }, { passive: true });
+  initSwipe();
 }
 
 /* ═══ Keyboard — ONE keydown handler for the whole app ════════════════════════
@@ -6152,6 +6350,15 @@ function _pagePush(kind, id) {
   for (let i = 0; i < _pageStack.length; i++) if (_pageStack[i].kind === kind && _pageStack[i].id === id) { _pageStack.length = i; break; }   // a page already below is returned to, so there are no loops
   _pageStack.push({ kind: kind, id: id, top: 0 });
 }
+function _pageOpen(p) {
+  if (p.kind === 'session') openSessionPage(p.id); else if (p.kind === 'brief') openBriefPage(p.id); else if (p.kind === 'prayer') openDailyPrayer(); else openConsecration();
+}
+function _pageValid(p) {
+  if (!p || typeof p.kind !== 'string') return false;
+  if (p.kind === 'session') return !!sessionById(p.id);
+  if (p.kind === 'brief') return !!(crewDay(p.id) && dayById(p.id));
+  return p.kind === 'prayer' || p.kind === 'consecration';
+}
 function _doneButton(done) {
   return '<button class="btn' + (done ? '' : ' btn-house') + '" id="session-done" type="button" aria-pressed="' + (done ? 'true' : 'false') + '" onclick="toggleDone()">' +
     (done ? icon('mj-i-check') + 'Prepared' : 'Mark as prepared') + '</button>';
@@ -6212,7 +6419,7 @@ function closeSessionPage(all) {
   if (all !== true && _pageStack.length > 1) {
     _pageStack.pop();
     const p = _pageStack.pop();                       // its opener pushes it again
-    if (p.kind === 'session') openSessionPage(p.id); else if (p.kind === 'brief') openBriefPage(p.id); else if (p.kind === 'prayer') openDailyPrayer(); else openConsecration();
+    _pageOpen(p);
     document.getElementById('session-body').scrollTop = p.top;
     _focusEl(document.getElementById('session-page-back'));
     return;
@@ -6820,6 +7027,7 @@ function init() {
   applyThemeMeta();
   syncMenuLabels();
   initHeroSlideshow();
+  initHistory();
   registerSW();
   if (typeof initRail === 'function') initRail();
 }
