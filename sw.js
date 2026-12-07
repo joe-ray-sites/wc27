@@ -4,7 +4,7 @@
 // (root sw.js and publish/sw.js must stay byte-identical), or installed phones keep the old build.
 // The cache name is internal: never rename the "workcrew27-" prefix, that only orphans caches.
 // Never precache large media or the Download-the-App screenshots (assets/install/).
-const CACHE = 'workcrew27-v29';
+const CACHE = 'workcrew27-v30';
 const PRECACHE = [
   "./",
   "index.html",
@@ -25,6 +25,16 @@ const PRECACHE = [
   "assets/people/alex.webp",
   "assets/people/pablo.webp",
   "assets/people/nick.webp",
+  "assets/prep/s1.webp",
+  "assets/prep/s2.webp",
+  "assets/prep/s3.webp",
+  "assets/prep/s4.webp",
+  "assets/prep/s5.webp",
+  "assets/prep/s6.webp",
+  "assets/prep/s7.webp",
+  "assets/prep/s8.webp",
+  "assets/prep/s9.webp",
+  "assets/prep/s10.webp",
   "assets/wah/hero.webp",
   "assets/wah/title.webp",
   "assets/wah/s1.webp",

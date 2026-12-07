@@ -916,6 +916,28 @@ html.mj-locked, html.mj-locked body { overflow: hidden; }
    already played its slide, and a second one from the app would follow it. */
 html.mj-nav-instant .page-overlay { transition: none !important; }
 
+/* ── Folds (Prep reference): panels that stay shut until opened ── */
+.panel.fold, .fold-card { padding: 0; overflow: hidden; }
+.fold > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 14px 18px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -3px; }
+.fold-head { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fold-head .eyebrow { display: block; margin-bottom: 4px; }
+.fold-head .panel-title { margin: 0; }
+.fold-hint { margin-top: 4px; font-family: var(--font-sans); font-size: 14px; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
+.fold-card .fold .panel-title { font-size: 17px; }
+.fold-top { padding: 16px 18px 12px; }
+.fold-top .panel-title { margin: 0; }
+.fold > summary > svg { flex: none; transform: rotate(90deg); transition: transform .2s ease; }
+.fold[open] > summary > svg { transform: rotate(-90deg); }
+.fold-body { padding: 0 18px 18px; }
+.fold-body > .terms { margin-top: 0; }
+.fold-body > p + .terms { margin-top: 12px; }
+.fold-body--flush { padding: 0; }
+.fold-body--flush > .fold-lead { padding: 0 18px 12px; }
+.fold-art { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: reduce) { .fold > summary > svg { transition: none; } }
+
 /* ── Body scroll lock (set by openThemePage, cleared by closeThemePage) ── */
 html.mj-overlay-open,
 html.mj-overlay-open body { overflow: hidden; }
@@ -2608,10 +2630,9 @@ const CONTENT = {
   days: [
     {
       id: 'before', short: 'Before', name: 'Before the weekend', date: '', stage: 'Preparation',
-      title: 'Go there first',
-      focus: 'The work the men are invited into this weekend is work God wants to do in the crew as well.',
+      title: 'The work the men are invited into this weekend is work God wants to do in us as well.',
       intro: 'Use the days before you arrive to read what is coming, let it ask its questions of you, and begin praying for the men. One or two session briefs a day will take you through all ten before Thursday.',
-      facts: [['Sessions', 'Ten, from Thursday night to Sunday morning'], ['Where', 'Shepherd of the Ozarks, Harriet, Arkansas'], ['Your part', 'Know what is coming, go there first, and pray']],
+      facts: [],
       verse: { ref: 'Colossians 4:2', text: 'Continue steadfastly in prayer, watching in it with thanksgiving.' },
       rows: [],
       prep: [
@@ -3538,13 +3559,6 @@ const CONTENT = {
         ]
       },
       {
-        title: 'The personal story in the third session',
-        items: [
-          ['No one is to approach the man who tells his story in the third session with advice, scripture, correction, clarity, or a story of his own.', 3],
-          ['That story is to be received as one man’s account of listening to God as best he can, and the lead speaker says plainly that it is no statement of the ministry’s position.', 3]
-        ]
-      },
-      {
         title: 'In the times of prayer',
         items: [
           ['The men are asked to take the pressure off the time of prayer that follows the third session and not to go looking for something amazing to happen.', 3],
@@ -3651,7 +3665,7 @@ const CONTENT = {
     ]
   },
   first: {
-    title: 'The first weekend',
+    title: 'From the Wild at Heart Retreat',
     lead: 'This weekend builds on the first one. These are the themes the men have already walked through, in the order they met them.',
     items: [
       ['The masculine heart', 'Every man was given a heart made for a battle to fight, an adventure to live, and a beauty to fight for.'],
@@ -6241,7 +6255,7 @@ function renderHome() {
     now += _walkCard('mj-i-book', (started ? 'Up next' : 'Start here') + ' · ' + sessionTag(s) + ' · ' + sessionWhen(s), s.label, s.short,
       'Open the brief', "openSessionPage('" + s.id + "')", true);
   } else if (day.id === 'after') {
-    now += _walkCard('mj-i-book', day.name, day.title, day.focus, 'Open Prep', "goPrep('today')", true);
+    now += _walkCard('mj-i-book', day.name, day.title, day.focus || day.intro, 'Open Prep', "goPrep('today')", true);
   } else {
     now += _walkCard('mj-i-check', 'Every brief prepared', day.id === 'before' ? 'All ' + UI.all + ' sessions are prepared' : (sessionsOf(day.id).length === 1 ? 'The session for this ' + UI.unit + ' is prepared' : 'The sessions for this ' + UI.unit + ' are prepared'),
       'What is left is to pray for the men.', 'Open Pray', "goToTab('pray')", true);
@@ -6258,9 +6272,6 @@ function renderHome() {
   else if (prayList.items.length) now += _walkCard('mj-i-flame', 'Your prayer list', 'Everything on your list is prayed', 'Add more, or clear the check marks and pray through it again.', 'Open my list', "goPray('mine')", false);
   else now += _walkCard('mj-i-flame', 'Your prayer list', 'Begin your prayer list', 'Write in the men and the needs you are carrying, or add from the suggestions drawn from each session.', 'Open Pray', "goToTab('pray')", false);
 
-  const walk = APP.walk.map(function (w, i) {
-    return _walkCard(w.icon, pad2(i + 1), w.title, w.desc, 'Open ' + w.label, "goToTab('" + w.tab + "')", false);
-  }).join('');
   const count = _countdown(), auto = dayFromDate();
   // Wild at Heart only: the way back to the main app, always the first thing on Home
   const back = SPACE === 'wah' ? '<div class="space-return"><button class="btn" type="button" onclick="switchSpace()">' + icon('mj-i-back') + txt(UI.switchLabel) + '</button>' +
@@ -6268,9 +6279,7 @@ function renderHome() {
   document.getElementById('homeBody').innerHTML = back +
     '<div class="eyebrow eyebrow--rule">' + txt(auto === null ? UI.here : (activeDayId === auto ? 'Today' : 'Your day')) + ' · ' + txt(dayLabel(day)) + '</div>' +
     (count ? '<p class="home-note">' + txt(count) + '</p>' : '') +
-    '<div class="walk-list walk-list--now">' + now + '</div>' + _versePanel(day.verse, 'home-verse') +
-    '<div class="eyebrow eyebrow--rule">How to use this app</div>' +
-    '<div class="walk-list">' + walk + '</div>';
+    '<div class="walk-list walk-list--now">' + now + '</div>' + _versePanel(day.verse, 'home-verse');
 }
 
 /* ═══ Weekend: the days, the timeline, the rules, the arc ════════════════════ */
@@ -6291,8 +6300,8 @@ function _dayBlock(day) {
   return '<div class="panel">' +
       '<div class="eyebrow">' + txt(dayLabel(day) + ' · ' + day.stage) + '</div>' +
       '<h2 class="panel-title">' + txt(day.title) + '</h2>' +
-      '<p>' + txt(day.focus) + '</p><p>' + txt(day.intro) + '</p>' +
-      '<dl class="facts">' + day.facts.map(function (f) { return '<dt>' + txt(f[0]) + '</dt><dd>' + txt(f[1]) + '</dd>'; }).join('') + '</dl>' +
+      (day.focus ? '<p>' + txt(day.focus) + '</p>' : '') + '<p>' + txt(day.intro) + '</p>' +
+      (day.facts.length ? '<dl class="facts">' + day.facts.map(function (f) { return '<dt>' + txt(f[0]) + '</dt><dd>' + txt(f[1]) + '</dd>'; }).join('') + '</dl>' : '') +
     '</div>' +
     _versePanel(day.verse) +
     '<ol class="timeline">' + _crewRows(day) + rows + '</ol>';
@@ -6954,31 +6963,59 @@ function copyJournal(btn) {
     navigator.clipboard.writeText(journalText()).then(function () { done('Copied'); }, function () { done('Copy isn’t available here'); });
   } catch (e) { done('Copy isn’t available here'); }
 }
+/* A panel that stays shut until he opens it: the heading is the control, with one small line
+   saying what is inside. `flush` drops the body's side padding for a list of rows. */
+function _foldBar(eyebrow, title, hint, body, flush) {
+  return '<summary><span class="fold-head">' +
+    (eyebrow ? '<span class="eyebrow">' + txt(eyebrow) + '</span>' : '') +
+    '<span class="panel-title">' + txt(title) + '</span>' +
+    '<span class="fold-hint">' + txt(hint) + '</span>' +
+    '</span>' + icon('mj-i-chevron') + '</summary><div class="fold-body' + (flush ? ' fold-body--flush' : '') + '">' + body + '</div>';
+}
+function _fold(eyebrow, title, hint, body, flush) {
+  return '<details class="fold panel">' + _foldBar(eyebrow, title, hint, body, flush) + '</details>';
+}
+/* Session pictures for the glossary, main space only (Wild at Heart's sessions are different). */
+const SESSION_ART = SPACE === 'wah' ? {} : {
+  s1: 'Initiation. It starts with God: God begins and leads a man’s formation, and a man’s part is to respond and take part. Wholeheartedness: more of a man becoming united with more of God, growing over time into maturity. Goal and purpose: the goal is what a man sets out to achieve, and the purpose is what the Father is forming in him along the way. The frontier: the edge of a man’s initiation, where it becomes clear where he has been hiding. The deepest identity of every man is beloved son.',
+  s2: 'Orientation. The end of the age: live with an eternal perspective. Stability and happiness: fix your soul and plan for the long haul. Come through: persist through temptation. The self life: let go of offense, grudges and selfishness. The rest of my salvation: still held by God’s grace, who is faithful to finish what he started.',
+  s3: 'Hearing God. Conversational intimacy: a daily, back-and-forth conversation with God. The partnership narrative: you and God together in the story. Agreements, shown as a handshake with three examples. The prayer of descent: a prayer that releases the chatter and brings you into God’s presence. Listen for his voice, and walk in his ways.',
+  s4: 'Integration: Union with Jesus. Fragmentation: a part of us can be split off, even in childhood. Stained glass: you are made up of broken pieces, and God’s light still shines through. The integrating force: Jesus holds all creation together and can gather every part of you. Walk toward it: move into the anger, grief and hope, and let him lead the way.',
+  s5: 'Risk 201. Self-protective strategy: withdraw, stay busy, keep people at arm’s length. Risking love: choose to love, even when it is risky. Failing forward: fail, learn, grow. Engineering smallness, shown as a seedling held in an open hand. Step out in faith.',
+  s6: 'Integration: Parts Work. A community of parts: many parts, one story. The bus: a life with more riders. The strategist: plan, prepare, solve. Above and below the waterline: what you see and what is deeper. Nothing in me: the enemy finds no hook in a man fully united with Christ.',
+  s7: 'Warfare 301. Direct intervention: God opposes the enemy and steps into our battles. The chain of command: Jesus gives authority to those who are seated with him. Amphibian: a man made for heaven, yet on mission here on earth. Jurisdiction: in Christ, we have authority under his rule. The falling away: a warning against spiritual compromise, from 1 Timothy 4:1.',
+  s8: 'Becoming Sagely. The sage: a man who helps others interpret their lives. The funnel: enter easily, go deeper. Fires, experiences, retreats: gather, learn and be shaped. Construct your story: past, present, purpose. Epic adventure: risk taken, love lived, a greater story.',
+  s9: 'Dailies. Dailies: keep the rhythm. Soul care: step away, move, receive care. Intimacy and communion: worship, pray, silence, adoration. Sacred nourishment: read, study, apply. Apprentice: learn by doing. The bigger story: live on mission.',
+  s10: 'Final Thoughts and Commissioning. Only Jesus in everything. Benevolent detachment: let go, trust God, love well. Orders: go and obey. Kingdom: his home, his work, his team. Gatekeeper: discern, protect, point to Jesus. The big picture: everything for his glory, with Colossians 3:23.'
+};
+const _COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+function _count(n) { return _COUNT[n] || String(n); }
 function _wordsView() {
   const w = APP.words;
-  return '<div class="panel"><div class="eyebrow">Glossary</div><p>' + txt(w.lead) + '</p></div>' +
-    '<div class="panel"><div class="eyebrow">' + txt(UI.whole) + '</div>' + _terms(w.weekend) + '</div>' +
+  return _fold('', UI.whole, 'The ' + _count(w.weekend.length) + ' words that belong to every session, each with a short meaning.', _terms(w.weekend)) +
     APP.sessions.map(function (s) {
-      return '<div class="panel"><div class="eyebrow">' + txt(sessionTag(s) + ' · ' + s.slot) + '</div>' +
-        '<h2 class="panel-title">' + txt(s.label) + '</h2>' + _terms(s.terms) + '</div>';
+      const alt = SESSION_ART[s.id];
+      return '<div class="panel fold-card"><div class="fold-top"><div class="eyebrow">' + txt(sessionTag(s) + ' · ' + s.slot) + '</div>' +
+        '<h2 class="panel-title">' + txt(s.label) + '</h2></div>' +
+        (alt ? '<img class="fold-art" src="assets/prep/' + s.id + '.webp" width="1024" height="1536" alt="' +
+          esc(sessionTag(s) + ', ' + s.slot + ': ' + alt) + '" loading="lazy" decoding="async">' : '') +
+        '<details class="fold">' + _foldBar('', 'Read More', 'Expand to read more prep for this session.', _terms(s.terms)) + '</details></div>';
     }).join('');
 }
 function _firstView() {
   const f = APP.first;
   if (!f) return '';                                  // Wild at Heart is the first weekend: nothing came before it
-  return '<div class="panel"><div class="eyebrow">What came before</div>' +
-    '<h2 class="panel-title">' + txt(f.title) + '</h2><p>' + txt(f.lead) + '</p></div>' +
-    '<div class="panel">' + _terms(f.items) + '</div>';
+  return _fold('What came before', f.title, 'The ' + _count(f.items.length) + ' themes the men have already walked through.',
+    '<p>' + txt(f.lead) + '</p>' + _terms(f.items));
 }
 function _practicesView() {
   const p = APP.practices;
-  return '<div class="panel panel--flush"><div class="panel-head"><div class="eyebrow">Practices and prayers</div>' +
-    '<h2 class="panel-title">' + txt(p.title) + '</h2><p>' + txt(p.lead) + '</p></div>' +
+  return _fold('Practices and prayers', p.title, p.items.length + ' practices and prayers, each linked to the session it comes from.', '<p class="fold-lead">' + txt(p.lead) + '</p>' +
     '<div class="row-list">' + p.items.map(function (it) {
       return '<button class="list-row" type="button" onclick="openSessionPage(\'s' + it[1] + '\')">' +
         '<span class="row-num">' + pad2(it[1]) + '</span>' +
         '<span class="row-title row-title--q">' + txt(it[0]) + '</span>' + icon('mj-i-chevron') + '</button>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>', true);
 }
 function renderPrep() {
   const t = APP.tabs.prep, cur = _pick(APP.topics, 'id', 'workcrew27-topic');
