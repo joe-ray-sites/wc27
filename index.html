@@ -1495,6 +1495,12 @@ button.tl-quiet:focus-visible { outline: 2px solid var(--md-sys-color-primary); 
 .tl-moment--session .seal,
 .tl-moment--session.is-done .seal { color: var(--mj-session-disc); }
 .card.tl-moment--session:focus-visible { outline-color: var(--mj-ink); }
+/* Crew briefings sit between the two: khaki from the same palette, dark text, dark seal. */
+.tl-moment--crew { background: var(--mj-session-disc); color: var(--mj-ink); }
+.tl-moment--crew .tl-when,
+.tl-moment--crew .tl-feel,
+.tl-moment--crew > .ico,
+.tl-moment--crew .seal { color: var(--mj-ink); }
 
 /* ── Question decks: a tick per question, and one picked at random ── */
 
@@ -6565,13 +6571,13 @@ function _crewCards(dayId) {
 /* The same, as rows at the head of a day's timeline in Weekend. */
 function _crewRows(day) {
   const c = crewDay(day.id), k = APP.consecration;
-  const row = function (sealId, when, title, feel, call) {
-    return '<li class="tl-row"><span class="tl-time"></span><button class="card tl-moment" type="button" onclick="' + call + '">' + seal(sealId) +
+  const row = function (sealId, when, title, feel, call, cls) {
+    return '<li class="tl-row"><span class="tl-time"></span><button class="card tl-moment' + (cls ? ' ' + cls : '') + '" type="button" onclick="' + call + '">' + seal(sealId) +
       '<span class="tl-text"><span class="tl-when">' + txt(when) + '</span><span class="tl-title">' + txt(title) + '</span><span class="tl-feel">' + txt(feel) + '</span></span>' +
       icon('mj-i-chevron') + '</button></li>';
   };
   return (day.id === 'thu' ? row('mj-s-cross', k.when, k.label, k.short, 'openConsecration()') : '') +
-    (c ? row('mj-mark', crewTag(c) + ' · ' + c.when, c.label, c.title, "openBriefPage('" + day.id + "')") : '');
+    (c ? row('mj-mark', crewTag(c) + ' · ' + c.when, c.label, c.title, "openBriefPage('" + day.id + "')", 'tl-moment--crew') : '');
 }
 /* The short list for a day: a check mark is kept in that day's blob (state.crew). */
 function _rhythmRows(c) {
