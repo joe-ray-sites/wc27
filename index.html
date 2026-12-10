@@ -1486,6 +1486,15 @@ button.list-row:active, a.list-row:active { background: var(--md-sys-color-surfa
 button.tl-quiet:active { background: var(--md-sys-color-surface-variant); }
 @media (hover: hover) { button.tl-quiet:hover { background: var(--md-sys-color-surface-variant); } }
 button.tl-quiet:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+/* Weekend timeline sessions wear the same dark session colour as the Sessions tab cards. */
+.tl-moment--session { background: var(--mj-session); color: var(--mj-on-session); }
+.tl-moment--session .tl-when,
+.tl-moment--session .tl-feel,
+.tl-moment--session .exp-meta,
+.tl-moment--session > .ico { color: var(--mj-on-session); }
+.tl-moment--session .seal,
+.tl-moment--session.is-done .seal { color: var(--mj-session-disc); }
+.card.tl-moment--session:focus-visible { outline-color: var(--mj-ink); }
 
 /* ── Question decks: a tick per question, and one picked at random ── */
 
@@ -6289,7 +6298,7 @@ function _dayBlock(day) {
     if (r[1] === 's') {
       const s = sessionById(r[2]), done = isPrepared(s);
       time = pad2(s.n);
-      what = '<button class="card tl-moment' + (done ? ' is-done' : '') + '" type="button" onclick="openSessionPage(\'' + s.id + '\')">' + seal(s.seal) +
+      what = '<button class="card tl-moment tl-moment--session' + (done ? ' is-done' : '') + '" type="button" onclick="openSessionPage(\'' + s.id + '\')">' + seal(s.seal) +
         '<span class="tl-text"><span class="tl-when">' + txt(sessionWhen(s)) + '</span><span class="tl-title">' + txt(s.label) + '</span><span class="tl-feel">' + txt(s.short) + '</span>' + (done ? '<span class="meta exp-meta">Prepared</span>' : '') + '</span>' +
         icon('mj-i-chevron') + '</button>';
     } else {
