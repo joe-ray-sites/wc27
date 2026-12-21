@@ -1088,6 +1088,22 @@ html.mj-mini main.content::after, html.mj-mini .overlay-inner::after { content: 
   .lw-w, .lp-collapse-ic { transition: none; }
 }
 
+/* ── Leading Up: the crew's task list ── */
+.list-row.task-row { align-items: flex-start; flex-wrap: wrap; }
+.list-row.task-row--mine { background: color-mix(in srgb, var(--mj-session-disc) 45%, transparent); box-shadow: inset 5px 0 0 var(--md-sys-color-primary); }
+.task-foot { display: flex; align-items: center; gap: 12px; }
+.task-label { display: flex; align-items: flex-start; gap: 14px; flex: 1 1 100%; min-width: 0; cursor: pointer; }
+.task-row--mine > .task-btn { margin-left: auto; }
+.task-mark { width: 24px; flex-shrink: 0; }
+.task-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.task-text .row-title { flex: none; }
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-family: var(--font-sans); font-size: 14px; line-height: 1.4; color: var(--md-sys-color-on-surface-variant); }
+.task-who { font-weight: 600; color: var(--md-sys-color-on-surface); }
+.task-who--open { font-weight: 400; font-style: italic; color: var(--md-sys-color-on-surface-variant); }
+.task-yours { padding: 1px 8px; border-radius: 8px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-size: 12px; font-weight: 600; }
+.task-note { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; color: var(--md-sys-color-on-surface-variant); }
+.task-btn { text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-size: 14px; }
+
 /* ── Body scroll lock (set by openThemePage, cleared by closeThemePage) ── */
 html.mj-overlay-open,
 html.mj-overlay-open body { overflow: hidden; }
@@ -2723,6 +2739,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
      workcrew27_profile      { names } (the crew man's first name)
      workcrew27_pray         the crew man's own prayer list: { seq, items: [{ id, text, src, done }] }
      workcrew27_pray__corrupt   raw copy of an unreadable prayer list
+     workcrew27_tasks        Leading Up: { mine: tasks he took on, done: his own check marks }, by task id
      workcrew27_d<id>__state    ONE day's data: sessions prepared, session notes, what was written
                                 in that day's preparation, the crew's short list. <id> is a day id
      workcrew27_d<id>__corrupt  raw copy of an unreadable blob, kept so that a parse
@@ -3864,8 +3881,97 @@ const CONTENT = {
     ]
   },
 
+  /* ── Leading Up: the crew's task list (Prep), copied from the "Task List" tab of the planning
+     workbook on 2026-12-21. The workbook stays the master: names, dates and finished work are updated
+     here by hand. people: { id, shown: the name on screen, match: every way he may have typed himself in Profile }.
+     A task: { id (never reuse or rename: his own marks are stored under it), t, who: [people ids],
+     due, status, note, done (finished in the workbook), maybe (the owner has a question mark) }.
+     day: the day list in Prep that a man's own tasks from this group are added to. */
+  tasks: {
+    lead: 'Here is everything the crew is carrying before, during and after the weekend. Tasks with your name are marked, and anything you take on is added to your short list in Today.',
+    local: 'What you take on or check off here stays on this device, so let the rest of the crew know.',
+    updated: 'December 21',
+    people: [
+      { id: 'garrett', shown: 'Garrett Peters', match: ['garrett', 'garrett p', 'garrett peters'] },
+      { id: 'josh', shown: 'Josh', match: ['josh', 'joshua', 'josh foliart', 'joshua foliart'] },
+      { id: 'joseph', shown: 'Joseph', match: ['joseph', 'joseph elder'] },
+      { id: 'joe', shown: 'Joe Ray', match: ['joe', 'joe ray', 'joseph ray'] },
+      { id: 'nathan', shown: 'Nathan Allen', match: ['nathan', 'nathan allen'] }
+    ],
+    groups: [
+      { id: 'now', title: 'Right now', meta: 'From the December 17 meeting', day: 'before', items: [
+        { id: 'recruit-plan', t: 'Begin the recruitment strategy: identify key church partners and leaders', who: [], status: 'In progress' },
+        { id: 'crew-registered', t: 'Complete registration for every WorkCrew member', who: ['garrett'], status: 'In progress', note: 'Check with Josh and Joseph on who from the crew has not signed up.' },
+        { id: 'worship-plan', t: 'Decide on the live worship plan and confirm the worship team and musicians', who: ['josh', 'joseph'] },
+        { id: 'app', t: 'Create an interactive mobile app that helps guide participants before the retreat', who: ['joe'] },
+        { id: 'soto-cabins', t: 'Ask SOTO about cabins for the retreat', who: ['garrett'], due: '2026-12-22', note: 'Confirm the cabin situation this week.' },
+        { id: 'registration-email', t: 'Draft the 2027 retreat registration email', who: ['joseph'], due: '2026-12-22' },
+        { id: 'relationship-owners', t: 'Review the participant list and assign relationship owners', who: [] },
+        { id: 'first-email', t: 'Send the first registration email to the participant list', who: [] },
+        { id: 'soto-deposit', t: 'Pay the SOTO deposit', who: ['josh'], due: '2026-12-23', note: 'The deposit can be paid once all of the WorkCrew has signed up.' },
+        { id: 'soto-contract', t: 'Sign the SOTO contract', who: ['garrett'], due: '2026-12-23', maybe: true },
+        { id: 'church-marketing', t: 'Create church recruitment marketing materials', who: [] },
+        { id: 'comms', t: 'Establish a clear WorkCrew communication channel and cadence', who: ['joe'], note: 'This may already be done. See the Recruiting Messages tab in the planning workbook.' },
+        { id: 'content-review', t: 'Review the session content for edits and live content replacement', who: ['nathan', 'joe', 'joseph'] },
+        { id: 'church-plan', t: 'Complete the church recruitment plan and assign church owners', who: [] },
+        { id: 'garrison', t: 'Ask Garrison about worship', who: ['josh'] },
+        { id: 'follow-up-email', t: 'Send the post-Christmas registration follow-up email', who: ['joseph'], due: '2026-12-29' },
+        { id: 'promo', t: 'Craft marketing content for recruitment, such as PDF promo sheets and digital images', who: ['joe'] },
+        { id: 'schedule', t: 'Confirm the retreat schedule and make any adjustments from the previous event', who: [] },
+        { id: 'curriculum', t: 'Confirm the retreat content and curriculum: videos, study materials and topics', who: [] },
+        { id: 'speakers', t: 'Confirm live speakers and panel discussion leaders', who: [] },
+        { id: 'morning-prayer', t: 'Set up weekly WorkCrew morning prayer', who: ['garrett'], note: 'Start date: January 6.', done: true },
+        { id: 'poll', t: 'Poll the WorkCrew on January gathering dates', who: ['garrett'], note: 'The gathering will be scheduled once the date is confirmed.', done: true },
+        { id: 'nlr-list', t: 'Add the 2023 New Life Ranch participant list to the Google Sheet', who: ['josh'], done: true }
+      ] },
+      { id: 'planning', title: 'Planning', meta: 'Three months out and more', day: 'before', items: [
+        { id: 'venue', t: 'Confirm dates, venue, price and capacity', who: ['garrett'] },
+        { id: 'venue-deposit', t: 'Pay the venue deposit and sign the contract', who: ['garrett'] },
+        { id: 'roles', t: 'Confirm the Work Crew and roles', who: ['garrett'] },
+        { id: 'content-times', t: 'Choose content and confirm session start and stop times', who: ['garrett'] },
+        { id: 'worship-leader', t: 'Confirm the worship leader and needs', who: ['garrett'] },
+        { id: 'av-lead', t: 'Confirm the audio and video lead', who: ['garrett'] },
+        { id: 'registration-page', t: 'Build the registration page and sign-up form', who: ['josh'] },
+        { id: 'one-pager', t: 'Create a one-pager with event details and the sign-up link', who: ['josh'] }
+      ] },
+      { id: 'recruitment', title: 'Recruitment', meta: 'Two to three months out', day: 'before', items: [
+        { id: 'contact-owners', t: 'Assign a relationship owner to every man on the Contacts tab', who: [] },
+        { id: 'invite', t: 'Send the first invite email to the contact list', who: [] },
+        { id: 'key-people', t: 'Reach out to key people at each church', who: [], note: 'See the Recruitment tab in the planning workbook.' },
+        { id: 'ten-signups', t: 'Aim for about 10 sign-ups per Work Crew member', who: [] },
+        { id: 'church-materials', t: 'Create church recruitment materials, both digital and print', who: [] }
+      ] },
+      { id: 'final', title: 'The final month', meta: 'Pre-event', day: 'before', items: [
+        { id: 'emails-321', t: 'Send the 3-2-1 emails', who: [], note: 'One is a prayer prompt for spouses, one has the basic information and packing list, and one covers activities.' },
+        { id: 'forms', t: 'Collect waivers, pre-trip forms, allergies, emergency contacts and arrival times', who: [] },
+        { id: 'late', t: 'Create late-arrival instructions and name an owner', who: [] },
+        { id: 'cabins', t: 'Assign cabins and reserve any special-needs beds', who: [] },
+        { id: 'service-order', t: 'Build the schedule and service order', who: [] },
+        { id: 'radios', t: 'Secure radios and confirm coverage', who: [] },
+        { id: 'supplies', t: 'Buy supplies', who: [], note: 'See the Supplies tab in the planning workbook.' },
+        { id: 'print', t: 'Print the registration list, schedules, service orders, daily prayer, maps and workbooks', who: [] },
+        { id: 'devotional', t: 'Write the 3-day devotional', who: [] },
+        { id: 'movie', t: 'Select and download a movie, if there is a movie night', who: [] },
+        { id: 'close', t: 'Close registration', who: [] }
+      ] },
+      { id: 'day', title: 'The day of', meta: 'When the weekend begins', day: 'thu', items: [
+        { id: 'soundcheck', t: 'Run the soundcheck: test all audio and video and walk through the service order', who: [] },
+        { id: 'signage', t: 'Put signage up and staff the arrival stations', who: [] },
+        { id: 'doors', t: 'Post the daily schedule on cabin doors', who: [] },
+        { id: 'pre-service', t: 'Lead pre-service prayer before every session', who: [] }
+      ] },
+      { id: 'after', title: 'After the weekend', meta: 'Post-event', day: 'after', items: [
+        { id: 'thanks', t: 'Send a thank-you note to attendees and crew', who: [] },
+        { id: 'followup', t: 'Follow up at 1 week, 1 month and 3 months', who: [] },
+        { id: 'finances', t: 'Reconcile finances', who: [] },
+        { id: 'debrief', t: 'Hold the team debrief', who: [], note: 'See the Debrief tab in the planning workbook.' }
+      ] }
+    ]
+  },
+
   /* ── Prep tab reference material ─────────────────────────────────────────── */
   topics: [
+    { id: 'leadup',    icon: 'mj-i-check',   title: 'Leading Up',    meta: 'Task List' },
     { id: 'today',     icon: 'mj-i-edit',    title: 'Today',         meta: 'Your part' },
     { id: 'briefings', icon: 'mj-i-person',  title: 'Briefings',     meta: 'From the leaders' },
     { id: 'journal',   icon: 'mj-i-book',    title: 'Journal',       meta: 'What you wrote' },
@@ -5471,6 +5577,7 @@ const CONTENT_WAH = (function (M) {
     ]
   },
   crew: M.crew,
+  tasks: M.tasks,   /* not shown here: Leading Up belongs to the main space */
   people: [],
   dailyPrayer: M.dailyPrayer,
   consecration: M.consecration,
@@ -5557,6 +5664,9 @@ let prayList = (function () {
   p.seq = p.items.reduce(function (m, it) { return Math.max(m, it.id); }, parseInt(p.seq, 10) || 0);
   return p;
 })();
+const TASK_KEY = 'workcrew27_tasks';
+let taskState = readBlob(TASK_KEY, { v: 1, mine: {}, done: {} }, TASK_KEY + '__corrupt');
+function saveTasks() { return lsSet(TASK_KEY, JSON.stringify(taskState)); }
 function savePray() { return lsSet(PRAY_KEY, JSON.stringify(prayList)); }
 
 /* ═══ Helpers ═════════════════════════════════════════════════════════════════ */
@@ -5917,6 +6027,22 @@ function _onFieldChange(e) {
     document.querySelectorAll('[data-crew]').forEach(function (b) {
       if (b !== t && b.getAttribute('data-crew') === key && b.getAttribute('data-store') === store) b.checked = t.checked;
     });
+    return;
+  }
+  if (t.hasAttribute('data-task')) {                  // one of his own tasks: Leading Up, Prep and the briefing page
+    const id = t.getAttribute('data-task'), inList = !!t.closest('#topicPanel');
+    if (t.checked) taskState.done[id] = true; else delete taskState.done[id];
+    saveTasks();
+    document.querySelectorAll('[data-task]').forEach(function (b) {
+      if (b.getAttribute('data-task') !== id) return;
+      b.checked = t.checked;
+      const row = b.closest('.list-row');
+      if (row) row.classList.toggle('is-asked', t.checked);
+    });
+    if (_pick(APP.topics, 'id', 'workcrew27-topic').id === 'leadup') {
+      renderPrep();
+      if (inList) _focusEl(document.querySelector('#topicPanel [data-task="' + id + '"]'));
+    }
     return;
   }
   if (!t.hasAttribute('data-pray')) return;
@@ -7236,7 +7362,7 @@ function _crewRows(day) {
 /* The short list for a day: a check mark is kept in that day's blob (state.crew). */
 function _rhythmRows(c) {
   const st = dayState(c.day);
-  return c.rhythm.map(function (r) {
+  return _taskDayRows(c.day) + c.rhythm.map(function (r) {
     return '<label class="list-row"><input class="q-check" type="checkbox" data-crew="' + r[0] + '" data-store="' + c.day + '"' + (st.crew[r[0]] ? ' checked' : '') + '>' +
       '<span class="row-title row-title--q">' + txt(r[1]) + '</span></label>';
   }).join('');
@@ -7563,6 +7689,100 @@ function _pick(list, key, prefKey) {
   for (let i = 0; i < list.length; i++) if (String(list[i][key]) === saved) return list[i];
   return list[0];
 }
+/* ── Prep > Leading Up: the crew's task list (APP.tasks), main space only ──
+   Who owns what comes from the content. A man's own tasks are the ones with his name (matched to the
+   name in Profile) and the ones he takes on here; both also show in the short list of the group's day. */
+if (SPACE === 'main') lsSet('workcrew27-topic', 'leadup');       // every launch opens Prep on the task list
+let _taskFilter = 'all';
+const _taskOpen = { now: true };                                 // which groups are unfolded, for this visit
+function taskMe() {
+  const n = myName().toLowerCase().replace(/[^a-z ]/g, '').replace(/ +/g, ' ').trim();
+  if (!n) return null;
+  const list = APP.tasks.people;
+  for (let i = 0; i < list.length; i++) if (list[i].match.indexOf(n) !== -1) return list[i];
+  return null;
+}
+function _taskNamed(t) { const me = taskMe(); return !!me && t.who.indexOf(me.id) !== -1; }
+function taskMine(t) { return _taskNamed(t) || !!taskState.mine[t.id]; }
+function taskDone(t) { return !!t.done || (taskMine(t) && !!taskState.done[t.id]); }
+function _taskWho(t) {
+  const names = t.who.map(function (id) { const p = APP.tasks.people.filter(function (x) { return x.id === id; })[0]; return p ? p.shown : id; });
+  if (taskState.mine[t.id] && !_taskNamed(t)) names.push('You');
+  return names.length ? names.join(', ') + (t.maybe ? ' (to be confirmed)' : '') : 'Needs an owner';
+}
+function _taskDue(t) {
+  if (!t.due) return '';
+  return 'Due ' + new Date(t.due + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+}
+function _taskRow(t) {
+  const mine = taskMine(t), done = taskDone(t), open = !t.who.length && !mine;
+  const facts = [_taskDue(t), t.done ? 'Completed' : (t.status || '')].filter(Boolean).join(' · ');
+  const title = '<span class="row-title row-title--q">' + txt(t.t) + '</span>';
+  const meta = '<span class="task-meta"><span class="task-who' + (open ? ' task-who--open' : '') + '">' + txt(_taskWho(t)) + '</span>' + (mine ? '<span class="task-yours">Yours</span>' : '') +
+    (facts ? '<span>' + txt(facts) + '</span>' : '') + '</span>' + (t.note ? '<span class="task-note">' + txt(t.note) + '</span>' : '');
+  const btn = function (label, say) {
+    return '<button class="chip task-btn" type="button" data-claim="' + t.id + '" onclick="taskClaim(\'' + t.id + '\')" aria-label="' + esc(say + ': ' + t.t) + '">' + label + '</button>';
+  };
+  const cls = 'list-row task-row' + (mine ? ' task-row--mine' : '') + (done ? ' is-asked' : '');
+  if (t.done) return '<div class="' + cls + '"><span class="task-mark">' + icon('mj-i-check') + '</span><div class="task-text">' + title + meta + '</div></div>';
+  if (mine) {
+    return '<div class="' + cls + '"><label class="task-label"><input class="q-check" type="checkbox" data-task="' + t.id + '"' + (done ? ' checked' : '') + '>' +
+      '<span class="task-text">' + title + meta + '</span></label>' + (_taskNamed(t) ? '' : btn('Give back', 'Give back')) + '</div>';
+  }
+  return '<div class="' + cls + '"><div class="task-text">' + title + '<div class="task-foot"><div class="task-text">' + meta + '</div>' +
+    (open ? btn('I’ll take it', 'Take this on') : btn('Join in', 'Join in on this')) + '</div></div></div>';
+}
+/* His unfinished and finished tasks for one day, as rows of that day's short list. */
+function _taskDayRows(dayId) {
+  if (SPACE !== 'main') return '';
+  return APP.tasks.groups.filter(function (g) { return g.day === dayId; }).map(function (g) {
+    return g.items.filter(function (t) { return taskMine(t) && !t.done; }).map(function (t) {
+      const due = _taskDue(t);
+      return '<label class="list-row' + (taskDone(t) ? ' is-asked' : '') + '"><input class="q-check" type="checkbox" data-task="' + t.id + '"' + (taskDone(t) ? ' checked' : '') + '>' +
+        '<span class="task-text"><span class="row-title row-title--q">' + txt(t.t) + '</span><span class="task-meta"><span class="task-yours">Task</span>' + (due ? '<span>' + txt(due) + '</span>' : '') + '</span></span></label>';
+    }).join('');
+  }).join('');
+}
+function _leadUpView() {
+  const T = APP.tasks, me = taskMe(), n = myName();
+  const all = T.groups.reduce(function (a, g) { return a.concat(g.items); }, []);
+  const mine = all.filter(taskMine), left = mine.filter(function (t) { return !taskDone(t); }).length;
+  const open = all.filter(function (t) { return !t.who.length && !taskMine(t) && !t.done; });
+  const said = !n ? 'Add your name and the tasks assigned to you will be marked.'
+    : left ? n + ', you have ' + (left === 1 ? 'one task' : left + ' tasks') + ' to finish.'
+    : mine.length ? n + ', everything on your list is finished.'
+    : 'Nothing has been assigned to you yet, ' + n + '. Any task below is yours to take.';
+  const chip = function (id, label, count) {
+    return '<button class="chip' + (_taskFilter === id ? ' active' : '') + '" type="button" data-filter="' + id + '" aria-pressed="' + (_taskFilter === id) + '" onclick="taskFilter(\'' + id + '\')">' + label + ' ' + count + '</button>';
+  };
+  const groups = T.groups.map(function (g) {
+    const show = g.items.filter(function (t) { return _taskFilter === 'mine' ? taskMine(t) : _taskFilter === 'open' ? open.indexOf(t) !== -1 : true; })
+      .sort(function (a, b) { return (taskDone(a) - taskDone(b)) || (taskMine(b) - taskMine(a)); });   // his own first, finished last
+    if (!show.length) return '';
+    const yours = g.items.filter(function (t) { return taskMine(t) && !taskDone(t); }).length;
+    const hint = g.items.filter(taskDone).length + ' of ' + g.items.length + ' done' + (yours ? ' · ' + yours + ' yours' : '');
+    return '<details class="fold panel" data-group="' + g.id + '"' + (_taskFilter !== 'all' || _taskOpen[g.id] ? ' open' : '') + ' ontoggle="taskFold(this)">' +
+      _foldBar(g.meta, g.title, hint, '<div class="row-list">' + show.map(_taskRow).join('') + '</div>', true) + '</details>';
+  }).join('');
+  return '<div class="panel"><div class="eyebrow">Task List</div><h2 class="panel-title">' + txt(said) + '</h2><p>' + txt(T.lead) + '</p>' +
+      (n && me ? '' : '<div class="mo-actions"><button class="btn" type="button" onclick="openProfilePage()">' + (n ? 'Change your name' : 'Add your name') + '</button></div>') + '</div>' +
+    '<div class="chip-row" role="group" aria-label="Show tasks">' + chip('all', 'Everyone', all.length) + chip('mine', 'Yours', mine.length) + chip('open', 'Needs an owner', open.length) + '</div>' +
+    (groups || '<div class="panel empty">' + icon('mj-i-check') + '<p class="entry-empty">' + (_taskFilter === 'mine' ? 'You have no tasks yet. Choose “Needs an owner” to find one.' : 'Every task has an owner.') + '</p></div>') +
+    '<p class="fine">' + txt(T.local) + ' Updated from the planning workbook on ' + txt(T.updated) + '.</p>';
+}
+function taskFold(el) { if (_taskFilter === 'all') _taskOpen[el.getAttribute('data-group')] = el.open; }
+function taskFilter(id) {
+  _taskFilter = id;
+  renderPrep();
+  _focusEl(document.querySelector('[data-filter="' + id + '"]'));
+}
+function taskClaim(id) {
+  if (taskState.mine[id]) { delete taskState.mine[id]; delete taskState.done[id]; }
+  else taskState.mine[id] = true;
+  saveTasks();
+  renderPrep();
+  _focusEl(document.querySelector('#topicPanel [data-task="' + id + '"], #topicPanel [data-claim="' + id + '"]'));
+}
 function _prepToday() {
   const day = activeDay(), st = dayState(day.id), list = sessionsOf(day.id);
   const days = '<div class="chip-row" role="group" aria-label="' + esc(UI.group) + '">' + APP.days.map(function (d) {
@@ -7692,7 +7912,8 @@ function renderPrep() {
     return { icon: p.icon, title: p.id === 'today' && dayFromDate() !== null && activeDayId !== dayFromDate() ? 'Your day' : p.title, meta: p.meta, selected: p === cur, call: "selectTopic('" + p.id + "')" };
   }), true);
   let panel;
-  if (cur.id === 'journal') panel = _journalView();
+  if (cur.id === 'leadup') panel = _leadUpView();
+  else if (cur.id === 'journal') panel = _journalView();
   else if (cur.id === 'briefings') panel = _briefingsView();
   else if (cur.id === 'reference') panel = _firstView() + _practicesView() + _wordsView();
   else panel = _prepToday();
