@@ -1219,7 +1219,7 @@ html.mj-overlay-open body { overflow: hidden; }
   line-height: 1.6;
   color: var(--md-sys-color-on-surface-variant);
   max-width: 62ch;
-  margin: -12px 0 0;
+  margin: 0;
 }
 .banner-plate {
   --plate: var(--md-sys-color-surface-variant);
@@ -2539,7 +2539,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <div class="crest-medallion" aria-hidden="true"><svg focusable="false"><use href="#mj-mark"/></svg></div>
   <div class="guide-eyebrow">WorkCrew 2027</div>
   <h1 class="guide-display" id="theme-page-title">Choose Your Banner</h1>
-  <p class="guide-lead">Each banner takes its name and its colors from one session of the weekend.</p>
   <p class="banner-intro-note">The banner you choose colors the whole app, and you can change it whenever you like.</p>
 </div>
 
@@ -2550,7 +2549,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 1</dd></div>
     <div><dt>Colors</dt><dd>Green camo</dd></div>
   </dl>
-  <p class="banner-text">Named for the first night, when the weekend begins with God.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="adventure" aria-pressed="false">Choose The Four Words</button>
 </section>
 
@@ -2561,7 +2559,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 7</dd></div>
     <div><dt>Colors</dt><dd>Red camo</dd></div>
   </dl>
-  <p class="banner-text">Named for Saturday morning, and for the authority Jesus gives.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="battle" aria-pressed="false">Choose The Chain of Command</button>
 </section>
 
@@ -2572,7 +2569,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 4</dd></div>
     <div><dt>Colors</dt><dd>Soft camo</dd></div>
   </dl>
-  <p class="banner-text">Named for Friday afternoon, and for the pieces Jesus holds together.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="beauty" aria-pressed="false">Choose The Stained Glass</button>
 </section>
 
@@ -2583,7 +2579,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 10</dd></div>
     <div><dt>Colors</dt><dd>Brown camo</dd></div>
   </dl>
-  <p class="banner-text">Named for the last morning, when the gates are opened to the King of glory.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="son" aria-pressed="false">Choose The Gatekeeper</button>
 </section>
 
@@ -2594,7 +2589,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 3</dd></div>
     <div><dt>Colors</dt><dd>Blue camo</dd></div>
   </dl>
-  <p class="banner-text">Named for Friday morning, and for the depths where God dwells.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="blue" aria-pressed="false">Choose The Prayer of Descent</button>
 </section>
 
@@ -2605,7 +2599,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 5</dd></div>
     <div><dt>Colors</dt><dd>Earth tones</dd></div>
   </dl>
-  <p class="banner-text">Named for Friday evening, and for the choice to risk love.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="earth" aria-pressed="false">Choose The Tow Rope</button>
 </section>
 
@@ -2616,7 +2609,6 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <div><dt>From</dt><dd>Session 8</dd></div>
     <div><dt>Colors</dt><dd>Orange camo</dd></div>
   </dl>
-  <p class="banner-text">Named for Saturday evening, and for the story a man gives away.</p>
   <button type="button" class="btn btn-metal banner-choose" data-banner="orange" aria-pressed="false">Choose The Open Flame</button>
 </section>
 
@@ -5183,7 +5175,7 @@ const CONTENT_WAH = (function (M) {
   ui: {
     unit: 'part', units: 'Parts', group: 'Part', here: 'Where you are', navWeekend: 'Retreat', all: 'eleven',
     whole: 'The whole retreat', arcHead: 'The retreat', written: 'You have written here', themeDefault: 'orange',
-    bannerNote: 'Each banner takes its name and its colors from one session of WorkCrew 2027, the second part of this series.',
+    bannerNote: '',
     switchLabel: 'Return to WorkCrew', switchHint: 'Wild at Heart is Part 1 of the retreat series, and WorkCrew 2027 is Part 2.'
   },
   privacy: M.privacy,
