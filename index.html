@@ -3881,80 +3881,74 @@ const CONTENT = {
     ]
   },
 
-  /* ── Leading Up: the crew's task list (Prep), copied from the "Task List" tab of the planning
-     workbook on 2026-12-21. The workbook stays the master: names, dates and finished work are updated
+  /* ── Leading Up: the crew's task list (Prep), copied from the "TASKS" tab of the
+     "Men's Retreat 2027 - WorkCrew Task List" sheet (refreshed daily, see tools/refresh-tasks.md). The sheet stays the master: names, dates and finished work are updated
      here by hand. people: { id, shown: the name on screen, match: every way he may have typed himself in Profile }.
      A task: { id (never reuse or rename: his own marks are stored under it), t, who: [people ids],
      due, status, note, done (finished in the workbook), maybe (the owner has a question mark) }.
+     The person id 'all' (All WorkCrew) makes a task every named man's own.
      day: the day list in Prep that a man's own tasks from this group are added to. */
   tasks: {
     lead: 'Here is everything the crew is carrying before, during and after the weekend. Tasks with your name are marked, and anything you take on is added to your short list in Today.',
     local: 'What you take on or check off here stays on this device, so let the rest of the crew know.',
-    updated: 'December 21',
+    updated: 'December 22',
     people: [
       { id: 'garrett', shown: 'Garrett Peters', match: ['garrett', 'garrett p', 'garrett peters'] },
-      { id: 'josh', shown: 'Josh', match: ['josh', 'joshua', 'josh foliart', 'joshua foliart'] },
-      { id: 'joseph', shown: 'Joseph', match: ['joseph', 'joseph elder'] },
+      { id: 'josh', shown: 'Josh Foliart', match: ['josh', 'joshua', 'josh foliart', 'joshua foliart'] },
+      { id: 'joseph', shown: 'Joseph Elder', match: ['joseph', 'joseph elder'] },
       { id: 'joe', shown: 'Joe Ray', match: ['joe', 'joe ray', 'joseph ray'] },
-      { id: 'nathan', shown: 'Nathan Allen', match: ['nathan', 'nathan allen'] }
+      { id: 'nathan', shown: 'Nathan Allen', match: ['nathan', 'nathan allen'] },
+      { id: 'all', shown: 'All WorkCrew', match: [] }
     ],
     groups: [
-      { id: 'now', title: 'Right now', meta: 'From the December 17 meeting', day: 'before', items: [
-        { id: 'recruit-plan', t: 'Begin the recruitment strategy: identify key church partners and leaders', who: [], status: 'In progress' },
-        { id: 'crew-registered', t: 'Complete registration for every WorkCrew member', who: ['garrett'], status: 'In progress', note: 'Check with Josh and Joseph on who from the crew has not signed up.' },
-        { id: 'worship-plan', t: 'Decide on the live worship plan and confirm the worship team and musicians', who: ['josh', 'joseph'] },
-        { id: 'app', t: 'Create an interactive mobile app that helps guide participants before the retreat', who: ['joe'] },
-        { id: 'soto-cabins', t: 'Ask SOTO about cabins for the retreat', who: ['garrett'], due: '2026-12-22', note: 'Confirm the cabin situation this week.' },
-        { id: 'registration-email', t: 'Draft the 2027 retreat registration email', who: ['joseph'], due: '2026-12-22' },
-        { id: 'relationship-owners', t: 'Review the participant list and assign relationship owners', who: [] },
-        { id: 'first-email', t: 'Send the first registration email to the participant list', who: [] },
-        { id: 'soto-deposit', t: 'Pay the SOTO deposit', who: ['josh'], due: '2026-12-23', note: 'The deposit can be paid once all of the WorkCrew has signed up.' },
-        { id: 'soto-contract', t: 'Sign the SOTO contract', who: ['garrett'], due: '2026-12-23', maybe: true },
-        { id: 'church-marketing', t: 'Create church recruitment marketing materials', who: [] },
-        { id: 'comms', t: 'Establish a clear WorkCrew communication channel and cadence', who: ['joe'], note: 'This may already be done. See the Recruiting Messages tab in the planning workbook.' },
-        { id: 'content-review', t: 'Review the session content for edits and live content replacement', who: ['nathan', 'joe', 'joseph'] },
-        { id: 'church-plan', t: 'Complete the church recruitment plan and assign church owners', who: [] },
-        { id: 'garrison', t: 'Ask Garrison about worship', who: ['josh'] },
-        { id: 'follow-up-email', t: 'Send the post-Christmas registration follow-up email', who: ['joseph'], due: '2026-12-29' },
-        { id: 'promo', t: 'Craft marketing content for recruitment, such as PDF promo sheets and digital images', who: ['joe'] },
-        { id: 'schedule', t: 'Confirm the retreat schedule and make any adjustments from the previous event', who: [] },
-        { id: 'curriculum', t: 'Confirm the retreat content and curriculum: videos, study materials and topics', who: [] },
-        { id: 'speakers', t: 'Confirm live speakers and panel discussion leaders', who: [] },
-        { id: 'morning-prayer', t: 'Set up weekly WorkCrew morning prayer', who: ['garrett'], note: 'Start date: January 6.', done: true },
-        { id: 'poll', t: 'Poll the WorkCrew on January gathering dates', who: ['garrett'], note: 'The gathering will be scheduled once the date is confirmed.', done: true },
-        { id: 'nlr-list', t: 'Add the 2023 New Life Ranch participant list to the Google Sheet', who: ['josh'], done: true }
+      { id: 'now', title: 'Right now', meta: 'Before the new year', day: 'before', items: [
+        { id: 'crew-registered', t: 'Complete registration for every WorkCrew member', who: ['garrett'], due: '2026-12-18', status: 'In progress', note: 'Check with Josh and Joseph on who has not signed up. The SOTO deposit waits on this.' },
+        { id: 'worship-plan', t: 'Decide on the live worship plan and confirm the worship leader, team and needs', who: ['josh', 'joseph'], due: '2026-12-20', note: 'Confirm the sound gear, tech and team availability.' },
+        { id: 'app', t: 'Create an interactive mobile app and resource page that helps men prepare', who: ['joe'], due: '2026-12-20', note: 'It holds the basic Part 1 material, the pre-work and other resources.' },
+        { id: 'soto-cabins', t: 'Ask SOTO about cabins for the retreat', who: ['garrett'], due: '2026-12-22', note: 'Ask this week and confirm cabin availability and capacity.' },
+        { id: 'content-review', t: 'Review the session content for edits and live content replacement', who: ['nathan', 'joe', 'joseph'], due: '2026-12-22' },
+        { id: 'registration-email', t: 'Draft the 2027 retreat registration email', who: ['joseph'], due: '2026-12-22', note: 'Draft wording is ready to edit on the Messaging tab: E1 for past attendees and E2 for new men.' },
+        { id: 'relationship-owners', t: 'Assign a crew owner to every man on the Attendee List', who: ['all'], due: '2026-12-22', note: 'Use the Crew owner column on the Attendee List tab. Yellow cells still need an owner.' },
+        { id: 'first-email', t: 'Send the first registration email to the Attendee List', who: ['joseph', 'josh'], due: '2026-12-22', note: 'Send it through the registration platform.' },
+        { id: 'comms', t: 'Establish a clear WorkCrew communication channel and cadence', who: ['joe'], due: '2026-12-22', status: 'In progress', note: 'This may already be done. Confirm the channel and how often we update.' },
+        { id: 'soto-contract', t: 'Sign the SOTO contract', who: ['garrett', 'josh'], due: '2026-12-23', note: 'Confirm who signs.' },
+        { id: 'soto-deposit', t: 'Pay the SOTO deposit', who: ['josh'], due: '2026-12-23', note: 'Pay it once all WorkCrew members have registered.' },
+        { id: 'church-plan', t: 'Complete the church recruitment plan and assign church owners', who: ['joseph'], due: '2026-12-23', note: 'Use the Recruiting tab. Yellow cells still need an owner, and one church still needs its key person confirmed.' },
+        { id: 'garrison', t: 'Ask Garrison about worship', who: ['josh'], due: '2026-12-23', note: 'Confirm his interest and availability.' },
+        { id: 'gathering', t: 'Confirm the January gathering date and get it on calendars', who: ['garrett'], due: '2026-12-28', status: 'In progress', note: 'The date is not confirmed yet. Garrett will confirm it by December 28 after hearing from the WorkCrew.' },
+        { id: 'follow-up-email', t: 'Send the post-Christmas registration follow-up email', who: ['joseph'], due: '2026-12-29', note: 'Send it through the registration platform.' },
+        { id: 'promo', t: 'Create church recruitment materials: promo PDFs, digital images and print', who: ['joe'], due: '2027-01-05', status: 'In progress', note: 'The first shareable pieces were due December 22, and the full set is due January 5.' },
+        { id: 'ten-signups', t: 'Personally invite men and share registration, aiming for about 10 sign-ups per crew member', who: ['all'], status: 'In progress', note: 'Copy-and-paste texts and emails are on the Messaging tab. Log each man’s status on the Attendee List.' },
+        { id: 'recruit-plan', t: 'Begin the recruitment strategy: identify key church partners and leaders', who: ['garrett'], due: '2026-12-18', note: 'See the Recruiting tab.', done: true },
+        { id: 'venue', t: 'Confirm the dates, venue and price', who: ['garrett'], note: 'February 18–21 at Shepherd of the Ozarks, $395.', done: true },
+        { id: 'registration-page', t: 'Build the registration page and sign-up form', who: ['josh'], note: 'The registration page is live.', done: true },
+        { id: 'morning-prayer', t: 'Set up weekly WorkCrew morning prayer', who: ['garrett'], due: '2026-12-21', note: 'Every Wednesday from 6 to 7 AM, starting January 6.', done: true },
+        { id: 'poll', t: 'Poll the WorkCrew on January gathering dates', who: ['garrett'], due: '2026-12-21', done: true },
+        { id: 'nlr-list', t: 'Add the 2023 New Life Ranch participant list to the Google Sheet', who: ['josh'], due: '2026-12-21', note: 'It is now part of the Attendee List.', done: true }
       ] },
-      { id: 'planning', title: 'Planning', meta: 'Three months out and more', day: 'before', items: [
-        { id: 'venue', t: 'Confirm dates, venue, price and capacity', who: ['garrett'] },
-        { id: 'venue-deposit', t: 'Pay the venue deposit and sign the contract', who: ['garrett'] },
-        { id: 'roles', t: 'Confirm the Work Crew and roles', who: ['garrett'] },
-        { id: 'content-times', t: 'Choose content and confirm session start and stop times', who: ['garrett'] },
-        { id: 'worship-leader', t: 'Confirm the worship leader and needs', who: ['garrett'] },
+      { id: 'next', title: 'Next', meta: 'After the new year', day: 'before', items: [
+        { id: 'schedule', t: 'Confirm the retreat schedule and adjust it from the previous event', who: [], due: '2027-01-10', note: 'Draft the daily timeline and session breakdown.' },
+        { id: 'key-people', t: 'Reach out to every key person on the Recruiting tab', who: [], note: 'The pastor email is E3 on the Messaging tab.' },
+        { id: 'curriculum', t: 'Confirm the retreat content and curriculum, choose the sessions and lock start and stop times', who: ['garrett'], note: 'This covers the core message and theme, videos, study materials and topics.' },
+        { id: 'speakers', t: 'Confirm live speakers and panel discussion leaders', who: [], note: 'Reach out to potential speakers.' },
         { id: 'av-lead', t: 'Confirm the audio and video lead', who: ['garrett'] },
-        { id: 'registration-page', t: 'Build the registration page and sign-up form', who: ['josh'] },
+        { id: 'roles', t: 'Confirm the Work Crew and assign roles', who: ['garrett'], status: 'In progress', note: 'Eleven men are in and one is still deciding. The role list is on the Work Crew tab.' },
         { id: 'one-pager', t: 'Create a one-pager with event details and the sign-up link', who: ['josh'] }
-      ] },
-      { id: 'recruitment', title: 'Recruitment', meta: 'Two to three months out', day: 'before', items: [
-        { id: 'contact-owners', t: 'Assign a relationship owner to every man on the Contacts tab', who: [] },
-        { id: 'invite', t: 'Send the first invite email to the contact list', who: [] },
-        { id: 'key-people', t: 'Reach out to key people at each church', who: [], note: 'See the Recruitment tab in the planning workbook.' },
-        { id: 'ten-signups', t: 'Aim for about 10 sign-ups per Work Crew member', who: [] },
-        { id: 'church-materials', t: 'Create church recruitment materials, both digital and print', who: [] }
       ] },
       { id: 'final', title: 'The final month', meta: 'Pre-event', day: 'before', items: [
         { id: 'emails-321', t: 'Send the 3-2-1 emails', who: [], note: 'One is a prayer prompt for spouses, one has the basic information and packing list, and one covers activities.' },
         { id: 'forms', t: 'Collect waivers, pre-trip forms, allergies, emergency contacts and arrival times', who: [] },
         { id: 'late', t: 'Create late-arrival instructions and name an owner', who: [] },
         { id: 'cabins', t: 'Assign cabins and reserve any special-needs beds', who: [] },
-        { id: 'service-order', t: 'Build the schedule and service order', who: [] },
+        { id: 'service-order', t: 'Build the service order for each session', who: [] },
         { id: 'radios', t: 'Secure radios and confirm coverage', who: [] },
-        { id: 'supplies', t: 'Buy supplies', who: [], note: 'See the Supplies tab in the planning workbook.' },
+        { id: 'supplies', t: 'Buy supplies', who: [], note: 'The list is on the Supplies & Packing tab.' },
         { id: 'print', t: 'Print the registration list, schedules, service orders, daily prayer, maps and workbooks', who: [] },
         { id: 'devotional', t: 'Write the 3-day devotional', who: [] },
         { id: 'movie', t: 'Select and download a movie, if there is a movie night', who: [] },
-        { id: 'close', t: 'Close registration', who: [] }
+        { id: 'close', t: 'Close registration', who: [], note: 'Last time it closed at midnight on the Sunday before the retreat.' }
       ] },
-      { id: 'day', title: 'The day of', meta: 'When the weekend begins', day: 'thu', items: [
+      { id: 'day', title: 'At the retreat', meta: 'When the weekend begins', day: 'thu', items: [
         { id: 'soundcheck', t: 'Run the soundcheck: test all audio and video and walk through the service order', who: [] },
         { id: 'signage', t: 'Put signage up and staff the arrival stations', who: [] },
         { id: 'doors', t: 'Post the daily schedule on cabin doors', who: [] },
@@ -3964,7 +3958,7 @@ const CONTENT = {
         { id: 'thanks', t: 'Send a thank-you note to attendees and crew', who: [] },
         { id: 'followup', t: 'Follow up at 1 week, 1 month and 3 months', who: [] },
         { id: 'finances', t: 'Reconcile finances', who: [] },
-        { id: 'debrief', t: 'Hold the team debrief', who: [], note: 'See the Debrief tab in the planning workbook.' }
+        { id: 'debrief', t: 'Hold the team debrief', who: [], note: 'Use the Debrief tab.' }
       ] }
     ]
   },
@@ -7702,7 +7696,10 @@ function taskMe() {
   for (let i = 0; i < list.length; i++) if (list[i].match.indexOf(n) !== -1) return list[i];
   return null;
 }
-function _taskNamed(t) { const me = taskMe(); return !!me && t.who.indexOf(me.id) !== -1; }
+function _taskNamed(t) {                                         // 'all' (All WorkCrew) is every named man's
+  if (t.who.indexOf('all') !== -1 && myName()) return true;
+  const me = taskMe(); return !!me && t.who.indexOf(me.id) !== -1;
+}
 function taskMine(t) { return _taskNamed(t) || !!taskState.mine[t.id]; }
 function taskDone(t) { return !!t.done || (taskMine(t) && !!taskState.done[t.id]); }
 function _taskWho(t) {
@@ -7768,7 +7765,7 @@ function _leadUpView() {
       (n && me ? '' : '<div class="mo-actions"><button class="btn" type="button" onclick="openProfilePage()">' + (n ? 'Change your name' : 'Add your name') + '</button></div>') + '</div>' +
     '<div class="chip-row" role="group" aria-label="Show tasks">' + chip('all', 'Everyone', all.length) + chip('mine', 'Yours', mine.length) + chip('open', 'Needs an owner', open.length) + '</div>' +
     (groups || '<div class="panel empty">' + icon('mj-i-check') + '<p class="entry-empty">' + (_taskFilter === 'mine' ? 'You have no tasks yet. Choose “Needs an owner” to find one.' : 'Every task has an owner.') + '</p></div>') +
-    '<p class="fine">' + txt(T.local) + ' Updated from the planning workbook on ' + txt(T.updated) + '.</p>';
+    '<p class="fine">' + txt(T.local) + ' Updated from the WorkCrew task list on ' + txt(T.updated) + '.</p>';
 }
 function taskFold(el) { if (_taskFilter === 'all') _taskOpen[el.getAttribute('data-group')] = el.open; }
 function taskFilter(id) {
