@@ -842,6 +842,8 @@ html.mj-onboarding .overlay-app-bar-title { padding-left: 12px; }   /* no Back b
 .card.exp-card--session > .ico { color: var(--mj-session-disc); }
 .exp-card--session .avatar { border-color: var(--mj-session); background: var(--mj-session-disc); color: var(--mj-session); }
 .card.exp-card--session:focus-visible { outline-color: var(--mj-ink); }
+/* A key session (one with tags): a bright edge around the card, in the theme's disc color. */
+.card.exp-card--key { box-shadow: inset 0 0 0 3px var(--mj-session-disc), 0 0 0 3px var(--mj-session), var(--md-sys-elevation-3); }
 
 /* ── Who is speaking: small portraits (initials until a photo is supplied) ── */
 .avatar {
@@ -3219,6 +3221,7 @@ const CONTENT = {
 
     {
       id: 's4', n: 4, day: 'fri', slot: 'Friday afternoon', part: 'Integration', seal: 'mj-s-glass',
+      tags: ['Guided prayer', 'Breakthrough'],     // pills on its card, and a highlighted edge
       label: 'Integration: Union with Jesus', title: 'Fragmentation: Jesus, the Integrating Force', mins: 63,
       short: 'Jesus gathers a man’s scattered pieces back into one.',
       thesis: 'Every man is stained glass, beautiful and in pieces, and the pieces come home the same way for anyone: walk toward the place that reacts, love Jesus there, and let him reunite it with the rest of you.',
@@ -6986,7 +6989,8 @@ function _speakerLine(s) {
   if (!list.length) return '';
   return '<span class="who"><span class="avatar-stack">' + list.map(function (p) { return _avatar(p, false); }).join('') + '</span>' +
     '<span class="who-names">' + txt(list.map(function (p) { return p.name; }).join(', ')) + '</span>' +
-    (s.panel ? '<span class="who-panel">Panel</span>' : '') + '</span>';
+    (s.panel ? '<span class="who-panel">Panel</span>' : '') +
+    (s.tags || []).map(function (t) { return '<span class="who-panel">' + txt(t) + '</span>'; }).join('') + '</span>';
 }
 /* The same on the session page, with what each man does. */
 function _speakerBlock(s) {
@@ -7163,7 +7167,7 @@ function renderSessions() {
   });
   const cards = '<div class="eyebrow eyebrow--rule">' + txt(dayLabel(d)) + '</div>' +
     '<div class="exp-list">' + _crewCards(d.id) + sessionsOf(d.id).map(function (s) {
-      return '<button class="card exp-card exp-card--session" type="button" onclick="openSessionPage(\'' + s.id + '\')">' +
+      return '<button class="card exp-card exp-card--session' + (s.tags && s.tags.length ? ' exp-card--key' : '') + '" type="button" onclick="openSessionPage(\'' + s.id + '\')">' +
         '<span class="exp-age" aria-hidden="true">' + pad2(s.n) + '</span>' +
         '<span class="exp-text">' +
           '<span class="eyebrow">' + txt(sessionWhen(s)) + '</span>' +
