@@ -584,7 +584,7 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   padding: 12px 14px; border-radius: 12px; border: none; background: transparent;
   color: var(--md-sys-color-on-surface);
   font-family: var(--font-sans); font-size: 16px; font-weight: 500; line-height: 1.3;
-  cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+  cursor: pointer; text-align: left; text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
 .header-menu-item .ico { width: 22px; height: 22px; color: var(--md-sys-color-primary); }
 .header-menu-item .header-menu-label { flex: 1; min-width: 0; }
@@ -1765,6 +1765,17 @@ html[data-space="wah"]:not(.mj-filled) #heroSlideshow, html[data-space="wah"]:no
 html[data-space="wah"]:not(.mj-filled) .nav-tab[data-section="weekend"] .nav-label { visibility: hidden; }
 .space-return { padding: 0 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .space-return .fine { margin: 0; }
+/* The video on a Wild at Heart page: a poster until he taps play, then the YouTube player */
+.video { position: relative; aspect-ratio: 16 / 9; margin: 18px 0 6px; border-radius: 14px; overflow: hidden; background: var(--mj-chrome); }
+.video iframe, .video-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-poster { padding: 0; cursor: pointer; background: transparent; }
+.video-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: 0 4px 18px color-mix(in srgb, var(--md-sys-color-shadow) 45%, transparent); }
+.video-play .ico { width: 34px; height: 34px; margin-left: 3px; }
+.video-poster:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: -3px; }
+.video-fine { margin: 6px 0 18px; }
+.video-fine a { color: var(--md-sys-color-primary); }
 .slide { margin: 0 0 14px; border-radius: 12px; overflow: hidden; background: var(--mj-chrome); }
 .slide img { display: block; width: 100%; height: auto; }
 .block .slide + .fine--lead { margin-bottom: 10px; }
@@ -1890,6 +1901,7 @@ textarea.field--low { min-height: 76px; }
     -webkit-tap-highlight-color: transparent;
     transition: background 0.2s, color 0.2s;
   }
+  a.rail-util { text-decoration: none; }
   .rail-util .ico { width: 22px; height: 22px; }
   .rail-util-label { display: none; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rail-util[aria-pressed="true"] { color: var(--mj-chrome-accent); }
@@ -2207,6 +2219,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <symbol id="mj-i-contrast" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 18V4a8 8 0 0 1 0 16Z"/></symbol>
   <symbol id="mj-i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.830l5.590-5.590L12 4l-8 8 8 8 1.410-1.410L7.830 13H20v-2z"/></symbol>
   <symbol id="mj-i-forward" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4l-1.410 1.410L16.170 11H4v2h12.170l-5.580 5.590L12 20l8-8z"/></symbol>
+  <symbol id="mj-i-newtab" viewBox="0 0 24 24"><path fill="currentColor" d="M19 19H5V5h7V3H5c-1.110 0-2 .9-2 2v14c0 1.100.890 2 2 2h14c1.100 0 2-.9 2-2v-7h-2v7zM14 3v2h3.590l-9.830 9.830 1.410 1.410L19 6.410V10h2V3h-7z"/></symbol>
   <symbol id="mj-i-close" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.410L17.590 5 12 10.590 6.410 5 5 6.410 10.590 12 5 17.590 6.410 19 12 13.410 17.590 19 19 17.590 13.410 12z"/></symbol>
   <symbol id="mj-i-expand" viewBox="0 0 24 24"><path fill="currentColor" d="M16.590 8.590L12 13.170 7.410 8.590 6 10l6 6 6-6z"/></symbol>
   <symbol id="mj-i-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.170L4.830 12l-1.420 1.410L9 19 21 7l-1.410-1.410z"/></symbol>
@@ -2461,6 +2474,9 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <button class="header-menu-item" id="spaceMenuItem" type="button" role="menuitem" title="Wild at Heart, Part 1 of the series" onclick="switchSpace()">
     <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-forward"/></svg><span class="header-menu-label">WAH</span>
   </button>
+  <a class="header-menu-item" id="retreatMenuItem" role="menuitem" href="https://joe-ray-sites.github.io/mens-retreat-2027/" target="_blank" rel="noopener" title="The men’s app. Opens in a new tab." onclick="closeHeaderMenu()">
+    <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-newtab"/></svg><span class="header-menu-label">Men’s Retreat App</span>
+  </a>
 </div>
 
 <main class="content">
@@ -2558,6 +2574,9 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <button class="rail-util" id="railSpace" type="button" aria-label="WAH" title="Wild at Heart, Part 1 of the series" onclick="railUtil('space')">
       <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-forward"/></svg><span class="rail-util-label">WAH</span>
     </button>
+    <a class="rail-util" id="railRetreat" href="https://joe-ray-sites.github.io/mens-retreat-2027/" target="_blank" rel="noopener" aria-label="Men’s Retreat App, opens in a new tab" title="Men’s Retreat App" onclick="railUtil('retreat')">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-newtab"/></svg><span class="rail-util-label">Men’s Retreat App</span>
+    </a>
   </div>
 </nav>
 <div class="rail-scrim" id="railScrim" aria-hidden="true"></div>
@@ -4373,6 +4392,8 @@ const CONTENT = {
      The eleven session briefs and the part pages were written from Joe's outline of the series
      ("The Masculine Soul Outline") and checked against it. Scripture was fetched and compared.
      The closing slides are the ones used in the session videos (publish/assets/wah/).
+     The videos are the six in the Men’s Retreat 2027 app (retreat/content/content.js), placed on the
+     sessions they match (Joe, 2026-12-26). Sessions 2, 5, 10 and 11 have no matching video.
      Joe chose on 2026-12-03: the sessions are grouped by part with no days or dates, the space is
      named "Wild at Heart" with "Part 1" as the small line, and the crew's own material (briefings,
      consecration, daily prayer, rules) is the main app's, used here by reference.
@@ -4397,6 +4418,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-compass",
       label: "The Masculine Heart",
       title: "Welcome: Reintroducing You to Your Soul",
+      video: { id: "TQJi5SV0yms", title: "The Heart of a Man" },
       short: "A man is handed back the masculine heart God gave him.",
       thesis: "God gave you a warrior’s heart made for battle, adventure and beauty, and his whole project is to recover everything that heart has lost, had stolen or surrendered.",
       hear: [
@@ -4556,6 +4578,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-glass",
       label: "The Poser",
       title: "The Poser: What Went Wrong",
+      video: { id: "0yL5uTXIV3o", title: "The Poser" },
       short: "Every man hides behind a fig leaf, and freedom begins when the pose is seen.",
       thesis: "Every man hides behind a fig leaf because he fears the answer to “Do I have what it takes?”, and the first step out of false masculinity is to let the pose be seen, owned and named.",
       hear: [
@@ -4637,6 +4660,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-dove",
       label: "The Wound",
       title: "The Wound: Belovedness and Validation",
+      video: { id: "Jmg4ys9vZdA", title: "The Wound" },
       short: "Beneath a man’s pose is a wounded boy, and God is pursuing him there.",
       thesis: "Beneath every posing man is a boy who never received the two things he needed, to hear that he is adored and that he has what it takes, and healing begins when he gives God access to that wound and stops managing its symptoms.",
       hear: [
@@ -4788,6 +4812,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-sword",
       label: "The Warrior",
       title: "Learning to Be a Warrior: Agreements and Spiritual Warfare",
+      video: { id: "2gNM5CJkXcE", title: "The Battle" },
       short: "A man learns to name and break the agreements he has made with the enemy.",
       thesis: "Masculine maturity means accepting the story that is actually true, a love story set in a savage war, and learning to name and break the agreements that have given the enemy a legal claim on a man’s heart.",
       hear: [
@@ -4861,6 +4886,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-compass",
       label: "The Adventurer",
       title: "Learning to Live an Adventure: Dangerous for Good",
+      video: { id: "1lyx2fJ5QxE", title: "The Adventure" },
       short: "Adventure forms a man, and the risk worth taking is the one spent on love.",
       thesis: "God rigged the world for adventure in order to initiate the masculine heart, and a man’s risk is measured by its direction: casual adventure feeds his soul, crucial adventure forms it, and epic adventure spends it on people.",
       hear: [
@@ -4939,6 +4965,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-flame",
       label: "The Lover, I",
       title: "Learning to Be a Lover, Part One: Taking Back the Terrain",
+      video: { id: "R-H3wwDCDls", title: "The Beauty", note: "This one video covers both sessions on the lover." },
       short: "A man takes back his own heart before he moves toward a woman.",
       thesis: "A man cannot love a woman well while he is still asking her to tell him who he is, so the lover’s heart is recovered by taking the report card back, consecrating his sexuality to Christ, and reclaiming the terrain he surrendered in the story of his love and desire.",
       hear: [
@@ -5011,6 +5038,7 @@ const CONTENT_WAH = (function (M) {
       seal: "mj-s-flame",
       label: "The Lover, II",
       title: "Learning to Be a Lover, Part Two: Fighting for Her Heart",
+      video: { id: "R-H3wwDCDls", title: "The Beauty", note: "This one video covers both sessions on the lover." },
       short: "A man becomes a student of the woman he loves and fights for her heart.",
       thesis: "A man who has stopped asking a woman to answer his questions is free to become a student of her heart, learning her story, her wounds, her enemy and her fear of abandonment, so that his strength is spent intervening for her.",
       hear: [
@@ -7274,6 +7302,21 @@ function _doneButton(done) {
   return '<button class="btn' + (done ? '' : ' btn-house') + '" id="session-done" type="button" aria-pressed="' + (done ? 'true' : 'false') + '" onclick="toggleDone()">' +
     (done ? icon('mj-i-check') + 'Prepared' : 'Mark as prepared') + '</button>';
 }
+/* ── A session's video (Wild at Heart only): a poster until he taps play, then the YouTube player ── */
+function _videoBlock(v) {
+  if (!v) return '';
+  return '<div class="video" id="session-video"><button class="video-poster" type="button" onclick="playVideo(\'session-video\', \'' + esc(v.id) + '\')" aria-label="' + esc('Play the video: ' + v.title) + '" data-title="' + esc(v.title) + '">' +
+    '<img src="' + esc('https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg') + '" alt="" width="480" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+    '<span class="video-play">' + icon('mj-i-play') + '</span></button></div>' +
+    '<p class="fine video-fine">' + (v.note ? txt(v.note) + ' ' : '') + '<a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener">Open “' + txt(v.title) + '” in YouTube</a>.</p>';
+}
+function playVideo(boxId, vid) {
+  const box = document.getElementById(boxId);
+  if (!box || !/^[\w-]{11}$/.test(vid)) return;
+  const title = box.querySelector('.video-poster').getAttribute('data-title');
+  box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&playsinline=1" title="' + esc(title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+function stopVideo() { document.querySelectorAll('.video iframe').forEach(function (f) { f.src = 'about:blank'; }); }
 function openSessionPage(id) {
   const el = document.getElementById('session-page'), s = sessionById(id);
   if (!el || !s) return;
@@ -7297,7 +7340,7 @@ function openSessionPage(id) {
       '<h1 class="guide-display" id="session-page-title">' + txt(s.label) + '</h1>' +
       '<div class="meta mo-title">' + txt(s.title) + '</div>' +
       (s.label.indexOf(s.part) === 0 ? '' : '<span class="chip">' + txt('Part ' + partNumber(s.part) + ' · ' + s.part) + '</span>') + '</div>' +
-    (hasListen(s.id) ? '<div class="listen-cta"><button class="btn btn--listen" type="button" onclick="listenOpen(\'' + s.id + '\')">' + icon('mj-i-headphones') + 'Listen · ' + listenMins(s.id) + ' min</button></div>' : '') +
+    (hasListen(s.id) ? '<div class="listen-cta"><button class="btn btn--listen" type="button" onclick="listenOpen(\'' + s.id + '\')">' + icon('mj-i-headphones') + 'Listen · ' + listenMins(s.id) + ' min</button></div>' : '') + _videoBlock(s.video) +
     '<p class="strength">' + txt(s.thesis) + '</p>' + _speakerBlock(s) +
     (s.crew.length ? '<div class="said wash-metal crew-part"><div class="eyebrow">Your part as crew</div>' + _points(s.crew) +
       '<button class="btn" type="button" onclick="openBriefPage(\'' + s.day + '\')">' + txt(crewTag(crewDay(s.day))) + icon('mj-i-forward') + '</button></div>' : '') +
@@ -7327,6 +7370,7 @@ function openSessionPage(id) {
 function closeSessionPage(all) {
   const el = document.getElementById('session-page');
   if (!el || !el.classList.contains('open')) return;
+  stopVideo();                                        // a video left playing stops with the page
   flushSave();
   if (all !== true && _pageStack.length > 1) {
     _pageStack.pop();
@@ -8150,6 +8194,7 @@ function railUtil(which) {
   else if (which === 'theme') openThemePage();
   else if (which === 'mono') toggleMono();
   else if (which === 'space') switchSpace();
+  // 'retreat' is a plain link: the browser opens it, this only folds the rail away
 }
 /* The rail's share of the ONE Escape handler (the last, innermost-chrome layer). */
 function railEscape() {
