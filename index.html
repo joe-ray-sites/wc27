@@ -19,17 +19,17 @@
       document.documentElement.setAttribute('data-mono', '1');
     }
     /* Splash + onboarding. First run (no 'workcrew27-onboarded') always gets the splash and lands on
-       the welcome page (what the app is for + a first name); afterwards the splash plays once per
-       calendar day ('workcrew27-splash-date') and lands on the last tab. Every user starts on the
-       default banner (adventure: green camo).
+       the welcome page (what the app is for + a first name); afterwards it plays on every open and
+       lands on the last tab. The one load it skips is the reload that crosses between the two spaces
+       ('workcrew27-space-fresh'), which is not an open. Every user starts on the default banner
+       (adventure: green camo).
        A cache clear resets none of this (it is localStorage). */
     var onboarded = localStorage.getItem('workcrew27-onboarded') === '1';
-    var d = new Date(), today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     /* Passcode: until this device has entered it once ('workcrew27-unlocked'), every load plays the
        splash and then stops at the passcode screen (see #lock). */
     var locked = localStorage.getItem('workcrew27-unlocked') !== '1';
     if (locked) document.documentElement.classList.add('mj-locked');
-    if (locked || !onboarded || localStorage.getItem('workcrew27-splash-date') !== today) document.documentElement.classList.add('mj-splash');
+    if (locked || !onboarded || localStorage.getItem('workcrew27-space-fresh') !== '1') document.documentElement.classList.add('mj-splash');
     if (!onboarded) document.documentElement.classList.add('mj-onboarding');
     /* Desktop rail (see initRail): expanded before first paint on wide screens — a remembered
        'workcrew27-rail', else landscape windows from 1200 px. Phones never match the query. */
@@ -50,6 +50,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="WorkCrew 2027">
 <link rel="manifest" href="manifest.json">
+<link rel="modulepreload" href="assets/shield/shield.js">
+<link rel="modulepreload" href="assets/shield/three.module.min.js">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -752,8 +754,9 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
 .steps span.step-text { font-size: 15px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); display: block; margin-top: 2px; }
 
 /* ── Splash (z 5000). Shown only when the head script set html.mj-splash (namespaced: a bare
-   .splash rule would match <html> too). The shield draws itself while a bright arc travels its
-   edge, the sword descends into place, then the mark flares and a cream bloom fills the page. ── */
+   .splash rule would match <html> too). The 3D shield (assets/shield/) comes together in .splash-3d;
+   once whole, the glow and the title come up. The flat drawn shield (.splash-mark) is the fallback,
+   used only when the 3D one cannot run (.flat). ── */
 .splash {
   display: none;
   position: fixed; inset: 0; z-index: 5000;
@@ -765,11 +768,19 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
 html.mj-splash #splash { display: flex; }
 html.mj-splash, html.mj-splash body { overflow: hidden; }
 .splash.hide { opacity: 0; pointer-events: none; }
-.splash-stage { position: relative; width: 184px; height: 184px; display: flex; align-items: center; justify-content: center; }
+.splash-3d { position: absolute; left: 50%; top: 50%; width: 100vw; max-width: 640px; height: 480px; transform: translate(-50%, -50%); z-index: 2; }
+.splash-3d canvas, .hero-shield canvas { width: 100%; height: 100%; display: block; }
+.splash-glow {
+  position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px 0 0 -160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.22), transparent 65%); opacity: 0; transition: opacity 0.7s ease;
+}
+.splash.whole .splash-glow { opacity: 1; }
+.splash-stage { position: relative; width: 184px; height: 230px; display: flex; align-items: center; justify-content: center; }
 .splash-mark {
   position: relative; z-index: 2; width: 184px; height: 184px; overflow: visible;
-  opacity: 0; transform: scale(0.6);
+  opacity: 0; transform: scale(0.6); display: none;
 }
+.splash.flat .splash-mark { display: block; }
 .splash.run .splash-mark, .splash.still .splash-mark { animation: spEnter 0.6s ease-out forwards; }
 @keyframes spEnter { to { opacity: 1; transform: scale(1); } }
 .sp-piece {
@@ -789,31 +800,17 @@ html.mj-splash, html.mj-splash body { overflow: hidden; }
 .sp-sword path { fill: currentColor; }
 .splash.run .sp-sword { animation: spSword 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both; }
 @keyframes spSword { from { opacity: 0; transform: translateY(-34px); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
-.splash.burst .splash-mark { animation: spGlow 0.7s ease-in forwards; }
-@keyframes spGlow {
-  from { opacity: 1; transform: scale(1); filter: none; }
-  to   { opacity: 1; transform: scale(1.18); filter: brightness(2.2) drop-shadow(0 0 24px rgba(255, 240, 200, 0.95)); }
-}
-.splash-bloom {
-  position: absolute; left: 50%; top: 50%;
-  width: 40vmax; height: 40vmax; margin: -20vmax 0 0 -20vmax; border-radius: 50%;
-  background: radial-gradient(circle, var(--banner-plate-ink) 0%, var(--banner-plate-ink) 55%, var(--mj-metal) 78%, transparent 100%);
-  transform: scale(0); opacity: 0; pointer-events: none; z-index: 1; filter: blur(4px);
-}
-.splash.burst .splash-bloom { animation: spBloom 0.75s cubic-bezier(0.4, 0, 1, 1) forwards; }
-@keyframes spBloom { 0% { transform: scale(0.1); opacity: 0; } 15% { opacity: 0.7; } 100% { transform: scale(7); opacity: 1; } }
 .splash-title {
   position: relative; z-index: 2;
   font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase;
   color: var(--mj-on-chrome); opacity: 0;
 }
-.splash.run .splash-title, .splash.still .splash-title { animation: spFadeUp 1s ease 0.5s both; }
+.splash.whole .splash-title, .splash.run .splash-title { animation: spFadeUp 0.7s ease both; }
 @keyframes spFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.splash.burst .splash-title { opacity: 0; transition: opacity 0.3s; }
 @media (prefers-reduced-motion: reduce) {
-  .splash-mark, .sp-piece, .sp-line, .sp-arc, .splash-title, .splash-bloom { animation: none !important; }
+  .splash-mark, .sp-piece, .sp-line, .sp-arc, .splash-title { animation: none !important; }
   .splash.still .splash-mark { opacity: 1; transform: none; }
-  .splash.still .splash-title { opacity: 1; }
+  .splash.whole .splash-title, .splash.still .splash-title { opacity: 1; }
 }
 
 /* ── First-run onboarding: the profile page opens by itself; Back becomes "Skip for now" ── */
@@ -1389,6 +1386,15 @@ html.mj-overlay-open body { overflow: hidden; }
   opacity: 0.14;
   pointer-events: none;
 }
+/* The same shield, whole, over the photo. It takes the flat mark's place once the 3D one has loaded. */
+.hero-shield {
+  position: absolute; top: 14px; right: 8px;
+  width: min(52vw, 240px); height: min(52vw, 240px);
+  opacity: 0; transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+html.mj-shield .hero-shield { opacity: 0.55; }
+html.mj-shield .hero-mark { display: none; }
 .hero-eyebrow {
   font-family: var(--font-mono);
   font-size: 11px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase;
@@ -1993,6 +1999,7 @@ textarea.field--low { min-height: 76px; }
   .hero-h1 { font-size: clamp(44px, 5.2cqi, 76px); }
   .hero-lead { font-size: 19px; max-width: 32ch; }
   .hero-mark { top: 40px; right: 36px; width: 240px; height: 240px; }
+  .hero-shield { top: 30px; right: 24px; width: 280px; height: 280px; }
   .home-walk { grid-column: 2; grid-row: 2; width: 100%; max-width: 640px; justify-self: center; padding: 48px 24px 0; }
   .walk-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .home-foot { grid-column: 2; grid-row: 3; width: 100%; max-width: 640px; justify-self: center; padding: 28px 24px 56px; }
@@ -2138,7 +2145,8 @@ html[data-mono="1"] .crest-medallion { box-shadow: none; }
 /* Splash */
 html[data-mono="1"] .splash { background: #000000; }
 html[data-mono="1"] .sp-piece { filter: none; }
-html[data-mono="1"] .splash-bloom { background: #FFFFFF; }
+html[data-mono="1"] .splash-glow { display: none; }
+html[data-mono="1"] .splash-3d canvas, html[data-mono="1"] .hero-shield canvas { filter: grayscale(1) contrast(1.15); }
 /* Picker strip, accordion, rows */
 html[data-mono="1"] .pick-tile { background: #FFFFFF; color: #000000; border-color: #000000; box-shadow: none; }
 html[data-mono="1"] .pick-tile[aria-selected="true"] { background: #000000; color: #FFFFFF; border-color: #000000; }
@@ -2232,10 +2240,11 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <symbol id="mj-s-cross" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 26V76M34 43H66"/></g></symbol>
 </svg>
 
-<!-- ── Splash (html.mj-splash only: first run and once per calendar day) ── -->
+<!-- ── Splash (html.mj-splash only: every open) ── -->
 <div id="splash" class="splash" role="presentation" aria-hidden="true">
   <div class="splash-stage">
-    <div class="splash-bloom"></div>
+    <div class="splash-glow"></div>
+    <div class="splash-3d" id="splash3d"></div>
     <svg class="splash-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <g class="sp-piece sp-shield"><path class="sp-line" pathLength="100" d="M50 8.5 L86 20.5 V47 C86 68 71 83.5 50 92.5 C29 83.5 14 68 14 47 V20.5 Z"/><path class="sp-arc" pathLength="100" d="M50 8.5 L86 20.5 V47 C86 68 71 83.5 50 92.5 C29 83.5 14 68 14 47 V20.5 Z"/></g>
       <g class="sp-piece sp-sword"><path d="M50 23.2 a3.9 3.9 0 1 1 0 7.8 a3.9 3.9 0 1 1 0 -7.8 Z M47.4 30 H52.6 V38.6 H63.5 V44 H52.6 V68.5 L50 76.5 L47.4 68.5 V44 H36.5 V38.6 H47.4 Z"/></g>
@@ -2244,32 +2253,59 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <div class="splash-title">WorkCrew 2027</div>
 </div>
 <script>
-/* The loading screen plays on the first open of each calendar day, so the day turns over at
-   midnight on the phone's own clock. 'workcrew27-splash-date' holds the day it last played.
-   · A fresh load: the head script has already set html.mj-splash when it is due.
+/* The loading screen plays every time the app is opened, with one of the eight shields.
+   · Which one: the eight are shuffled on each device and dealt out one per open, then shuffled again
+     ('workcrew27-shield' holds those still to come), so the order is random but none repeats back to back.
+   · A fresh load: the head script has already set html.mj-splash.
    · An app that was left open and is brought back (a phone resumes the page, it does not load it
-     again): each time the page becomes visible the date is checked, and the screen plays again
-     when the day has changed. It never starts while the page is in view, so a man reading at
-     midnight is not interrupted; it waits for the next time he comes back. */
+     again): it plays when he has been away for half an hour or the day has changed, so a quick look at
+     a text message does not set it off. It never starts while audio is playing.
+   · A tap skips it. If the 3D shield has not loaded in 2.5 seconds, the flat one draws itself instead.
+   Afterwards the same shield moves to the Home photo as its watermark. */
 (function () {
   var root = document.documentElement, splash = document.getElementById('splash');
   if (!splash) return;
-  var running = false, timers = [], played = null;   // played: the day it last ran, kept here too in case the device will not save
+  var IDS = ['one', 'crossed', 'axes', 'doubleaxe', 'hammer', 'spears', 'bow', 'swordaxe'], AWAY = 30 * 60 * 1000;
+  var running = false, finish = null, timers = [], day = stamp(), left = 0, shield = null, design = null;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function stamp() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function deal() {
+    var bag = [], last = null, i, j, x;
+    try { bag = (localStorage.getItem('workcrew27-shield') || '').split(','); last = bag.shift(); } catch (e) {}
+    bag = bag.filter(function (id) { return IDS.indexOf(id) !== -1; });
+    if (!bag.length) {
+      bag = IDS.slice();
+      for (i = bag.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = bag[i]; bag[i] = bag[j]; bag[j] = x; }
+      if (bag[0] === last) bag.push(bag.shift());
+    }
+    try { localStorage.setItem('workcrew27-shield', bag.join(',')); } catch (e) {}      // the first is the one now showing
+    return bag[0];
+  }
+  var loaded = import('./assets/shield/shield.js').then(function (m) {
+    shield = m.createShield({ still: reduce });
+    shield.canvas.addEventListener('webglcontextlost', function () { root.classList.remove('mj-shield'); });
+    return shield;
+  });
+  function hero() {                                                // the shield moves to the Home photo
+    var el = document.getElementById('heroShield');
+    if (!el || !shield || running) return;
+    shield.rest(el, design);
+    void el.offsetWidth;                                           // fade in from its first frame there
+    root.classList.add('mj-shield');
+  }
   function play() {
     if (running) return;
     running = true;
     if (root.getAttribute('data-space') === 'wah') { var st = splash.querySelector('.splash-title'); if (st) st.textContent = 'Wild at Heart'; }
-    played = stamp();
-    try { localStorage.setItem('workcrew27-splash-date', played); } catch (e) {}
+    day = stamp();
+    design = deal();
     var a = document.activeElement;                                 // on a replay, nothing typed lands in a field it covers
     if (a && a !== document.body && a.blur) a.blur();
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var onboarding = root.classList.contains('mj-onboarding');
-    splash.classList.remove('hide', 'run', 'burst', 'still');
+    var onboarding = root.classList.contains('mj-onboarding'), begun = false, ended = false;
+    splash.classList.remove('hide', 'run', 'still', 'flat', 'whole');
+    root.classList.remove('mj-shield');
     root.classList.add('mj-splash');
-    void splash.offsetWidth;                                        // start the drawing from its first frame
     // First run lands on the welcome page (opened underneath before the splash fades); later loads land on the app.
     // While the passcode screen is up the welcome page waits for it (window._wcAfterUnlock, run by the lock script).
     function land() {
@@ -2278,28 +2314,43 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
       if (pp && pp.classList.contains('open')) return;              // a replay over a welcome page that is already up
       if (root.classList.contains('mj-locked')) window._wcAfterUnlock = openProfilePage; else openProfilePage();
     }
-    function done() {
+    finish = function () {
+      if (ended) return;
+      ended = true; finish = null;
+      timers.forEach(clearTimeout); timers = [];
+      land();
       splash.classList.add('hide');
       root.classList.remove('mj-splash');
-      timers = [];
       running = false;
+      loaded.then(hero, function () {});
+    };
+    function flat() {                                               // the drawn shield (2.3s), when the 3D one cannot run
+      if (begun || ended) return;
+      begun = true;
+      splash.classList.add('flat');
+      void splash.offsetWidth;                                      // start the drawing from its first frame
+      splash.classList.add(reduce ? 'still' : 'run');
+      later(finish, reduce ? 1100 : 2900);
     }
-    if (reduce) { splash.classList.add('still'); later(function () { land(); done(); }, 1100); return; }
-    splash.classList.add('run');                                    // the shield draws, the sword descends (2.3s)
-    later(function () { splash.classList.add('burst'); }, 2300);    // flare + bloom fills the page
-    later(land, 2850);
-    later(done, 3000);
-  }
-  function due() {
-    if (played === stamp()) return false;
-    try { return localStorage.getItem('workcrew27-splash-date') !== stamp(); } catch (e) { return false; }
+    loaded.then(function () {
+      if (begun || ended) return;
+      begun = true;
+      function whole() { splash.classList.add('whole'); later(finish, 1300); }
+      shield.play(document.getElementById('splash3d'), design, whole);      // reduced motion: shown whole at once
+      later(finish, 9000);                                          // never leave him behind it
+    }).catch(flat);
+    later(flat, 2500);
   }
   function back() {                                                 // the page has come back into view
-    if (document.visibilityState === 'visible' && !running && due()) play();
+    if (document.visibilityState === 'hidden') { left = Date.now(); return; }
+    if (running || !left || (Date.now() - left < AWAY && day === stamp())) return;
+    if (typeof _la !== 'undefined' && _la && !_la.paused) return;   // he is listening to a session
+    play();
   }
-  // While it plays, no key reaches the app it covers.
+  // While it plays, no key reaches the app it covers; a tap ends it.
   document.addEventListener('keydown', function (e) { if (running) { e.preventDefault(); e.stopPropagation(); } }, true);
-  if (root.classList.contains('mj-splash')) play();
+  splash.addEventListener('click', function () { if (finish) finish(); });
+  if (root.classList.contains('mj-splash')) play(); else { design = deal(); loaded.then(hero, function () {}); }
   document.addEventListener('visibilitychange', back);
   window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });
 })();
@@ -2424,6 +2475,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
       </div>
       <div class="home-hero-content">
         <svg class="hero-mark" aria-hidden="true" focusable="false"><use href="#mj-mark"/></svg>
+        <div class="hero-shield" id="heroShield" aria-hidden="true"></div>
         <div class="hero-eyebrow" id="heroEyebrow">February 18–21, 2027</div>
         <h1 class="hero-h1">WorkCrew 2027</h1>
         <p class="hero-lead" id="heroLead">The world is at war. The human heart is the prize.</p>
@@ -2722,7 +2774,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
      workcrew27-theme        banner id (battle | adventure | beauty | son | blue | earth | orange)
      workcrew27-mono         '1' = Colorblind Mode
      workcrew27-onboarded    '1' once the first-run welcome page has been closed
-     workcrew27-splash-date  the last calendar day the splash played
+     workcrew27-shield       the loading-screen shields still to come, the current one first
      workcrew27-unlocked     '1' once the passcode has been entered on this device
      workcrew27-tab          last tab
      workcrew27-day          the active day (before thu fri sat sun after): the day every tab opens
@@ -2751,7 +2803,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
    keep separate notes, prepared marks, prayer lists, banners and places. */
 const SPACE = document.documentElement.getAttribute('data-space') === 'wah' ? 'wah' : 'main';
 const SHARED_KEYS = ['workcrew27-space', 'workcrew27-space-fresh', 'workcrew27-mono', 'workcrew27-onboarded',
-  'workcrew27-splash-date', 'workcrew27-unlocked', 'workcrew27-rail', 'workcrew27_profile'];
+  'workcrew27-shield', 'workcrew27-unlocked', 'workcrew27-rail', 'workcrew27_profile'];
 function lsKey(key) {
   return SPACE === 'wah' && SHARED_KEYS.indexOf(key) === -1 ? String(key).replace(/^(workcrew27)([-_])/, '$1$2wah$2') : key;
 }

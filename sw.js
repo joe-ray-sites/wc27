@@ -4,7 +4,7 @@
 // (root sw.js and publish/sw.js must stay byte-identical), or installed phones keep the old build.
 // The cache name is internal: never rename the "workcrew27-" prefix, that only orphans caches.
 // Never precache large media or the Download-the-App screenshots (assets/install/).
-const CACHE = 'workcrew27-v40';
+const CACHE = 'workcrew27-v41';
 const PRECACHE = [
   "./",
   "index.html",
@@ -12,6 +12,8 @@ const PRECACHE = [
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/apple-touch-icon.png",
+  "assets/shield/shield.js",
+  "assets/shield/three.module.min.js",
   "assets/hero-dawn.webp",
   "assets/hero-dusk.webp",
   "assets/hero-night.webp",
