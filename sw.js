@@ -4,7 +4,7 @@
 // (root sw.js and publish/sw.js must stay byte-identical), or installed phones keep the old build.
 // The cache name is internal: never rename the "workcrew27-" prefix, that only orphans caches.
 // Never precache large media or the Download-the-App screenshots (assets/install/).
-const CACHE = 'workcrew27-v42';
+const CACHE = 'workcrew27-v43';
 const PRECACHE = [
   "./",
   "index.html",
@@ -14,6 +14,23 @@ const PRECACHE = [
   "assets/apple-touch-icon.png",
   "assets/shield/shield.js",
   "assets/shield/three.module.min.js",
+  "assets/wah-game/fonts/permanent-marker.woff2",
+  "assets/wah-game/fonts/saira-italic.woff2",
+  "assets/wah-game/fonts/saira.woff2",
+  "assets/wah-game/index.html",
+  "assets/wah-game/js/audio.js",
+  "assets/wah-game/js/beasts.js",
+  "assets/wah-game/js/core.js",
+  "assets/wah-game/js/fx.js",
+  "assets/wah-game/js/herd.js",
+  "assets/wah-game/js/hud.js",
+  "assets/wah-game/js/hunts.js",
+  "assets/wah-game/js/looks.js",
+  "assets/wah-game/js/main.js",
+  "assets/wah-game/js/post.js",
+  "assets/wah-game/js/rifle.js",
+  "assets/wah-game/js/trees.js",
+  "assets/wah-game/js/world.js",
   "assets/hero-dawn.webp",
   "assets/hero-dusk.webp",
   "assets/hero-night.webp",

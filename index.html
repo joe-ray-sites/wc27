@@ -21,7 +21,8 @@
     /* Splash + onboarding. First run (no 'workcrew27-onboarded') always gets the splash and lands on
        the welcome page (what the app is for + a first name); afterwards it plays on every open and
        lands on the last tab. The one load it skips is the reload that crosses between the two spaces
-       ('workcrew27-space-fresh'), which is not an open. Every user starts on the default banner
+       ('workcrew27-space-fresh'), which is not an open; nor is coming back from the WAH Game
+       (sessionStorage 'workcrew27-game', set by openGame). Every user starts on the default banner
        (adventure: green camo).
        A cache clear resets none of this (it is localStorage). */
     var onboarded = localStorage.getItem('workcrew27-onboarded') === '1';
@@ -29,7 +30,9 @@
        splash and then stops at the passcode screen (see #lock). */
     var locked = localStorage.getItem('workcrew27-unlocked') !== '1';
     if (locked) document.documentElement.classList.add('mj-locked');
-    if (locked || !onboarded || localStorage.getItem('workcrew27-space-fresh') !== '1') document.documentElement.classList.add('mj-splash');
+    var played = sessionStorage.getItem('workcrew27-game') === '1';
+    sessionStorage.removeItem('workcrew27-game');
+    if (locked || !onboarded || (!played && localStorage.getItem('workcrew27-space-fresh') !== '1')) document.documentElement.classList.add('mj-splash');
     if (!onboarded) document.documentElement.classList.add('mj-onboarding');
     /* Desktop rail (see initRail): expanded before first paint on wide screens — a remembered
        'workcrew27-rail', else landscape windows from 1200 px. Phones never match the query. */
@@ -2219,6 +2222,7 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <symbol id="mj-i-contrast" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 18V4a8 8 0 0 1 0 16Z"/></symbol>
   <symbol id="mj-i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.830l5.590-5.590L12 4l-8 8 8 8 1.410-1.410L7.830 13H20v-2z"/></symbol>
   <symbol id="mj-i-forward" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4l-1.410 1.410L16.170 11H4v2h12.170l-5.580 5.590L12 20l8-8z"/></symbol>
+  <symbol id="mj-i-target" viewBox="0 0 24 24"><path fill="currentColor" d="M11 1.500h2v3.060A7.500 7.500 0 0 1 19.440 11h3.060v2h-3.060A7.500 7.500 0 0 1 13 19.440v3.060h-2v-3.060A7.500 7.500 0 0 1 4.560 13H1.500v-2h3.060A7.500 7.500 0 0 1 11 4.560zM12 6.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 0 0 0-11zm0 3.250a2.250 2.250 0 1 1 0 4.500a2.250 2.250 0 0 1 0-4.500z"/></symbol>
   <symbol id="mj-i-newtab" viewBox="0 0 24 24"><path fill="currentColor" d="M19 19H5V5h7V3H5c-1.110 0-2 .9-2 2v14c0 1.100.890 2 2 2h14c1.100 0 2-.9 2-2v-7h-2v7zM14 3v2h3.590l-9.830 9.830 1.410 1.410L19 6.410V10h2V3h-7z"/></symbol>
   <symbol id="mj-i-close" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.410L17.590 5 12 10.590 6.410 5 5 6.410 10.590 12 5 17.590 6.410 19 12 13.410 17.590 19 19 17.590 13.410 12z"/></symbol>
   <symbol id="mj-i-expand" viewBox="0 0 24 24"><path fill="currentColor" d="M16.590 8.590L12 13.170 7.410 8.590 6 10l6 6 6-6z"/></symbol>
@@ -2474,6 +2478,9 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
   <button class="header-menu-item" id="spaceMenuItem" type="button" role="menuitem" title="Wild at Heart, Part 1 of the series" onclick="switchSpace()">
     <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-forward"/></svg><span class="header-menu-label">WAH</span>
   </button>
+  <a class="header-menu-item" id="gameMenuItem" role="menuitem" href="assets/wah-game/index.html" onclick="openGame()">
+    <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-target"/></svg><span class="header-menu-label">WAH Game</span>
+  </a>
   <a class="header-menu-item" id="retreatMenuItem" role="menuitem" href="https://joe-ray-sites.github.io/mens-retreat-2027/" target="_blank" rel="noopener" title="The men’s app. Opens in a new tab." onclick="closeHeaderMenu()">
     <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-newtab"/></svg><span class="header-menu-label">Men’s Retreat App</span>
   </a>
@@ -2574,6 +2581,9 @@ html[data-mono="1"] .tl-moment.is-done .seal { color: #000000; }
     <button class="rail-util" id="railSpace" type="button" aria-label="WAH" title="Wild at Heart, Part 1 of the series" onclick="railUtil('space')">
       <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-forward"/></svg><span class="rail-util-label">WAH</span>
     </button>
+    <a class="rail-util" id="railGame" href="assets/wah-game/index.html" aria-label="WAH Game" title="WAH Game" onclick="railUtil('game')">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-target"/></svg><span class="rail-util-label">WAH Game</span>
+    </a>
     <a class="rail-util" id="railRetreat" href="https://joe-ray-sites.github.io/mens-retreat-2027/" target="_blank" rel="noopener" aria-label="Men’s Retreat App, opens in a new tab" title="Men’s Retreat App" onclick="railUtil('retreat')">
       <svg class="ico" aria-hidden="true" focusable="false"><use href="#mj-i-newtab"/></svg><span class="rail-util-label">Men’s Retreat App</span>
     </a>
@@ -5837,6 +5847,17 @@ function closeHeaderMenu() {
   if (m) m.classList.remove('open');
   _setMenuExpanded(false);
 }
+/* The WAH Game is a page of its own (assets/wah-game/, source in wah-game/), so it has the whole screen
+   and the phone's memory to itself. The link does the going; this saves what is open and leaves a mark, so
+   that the game can step back to this page and the loading screen does not play again on the return. */
+function openGame() {
+  flushSave();
+  closeHeaderMenu();
+  try { sessionStorage.setItem('workcrew27-game', '1'); } catch (e) {}
+}
+window.addEventListener('pageshow', function (e) {      // back from the game to this page, kept as it was
+  if (e.persisted) { try { sessionStorage.removeItem('workcrew27-game'); } catch (err) {} }
+});
 function _onDocumentClick(e) {
   const menu = document.getElementById('headerMenu');
   const btn = document.getElementById('header-menu-btn');
@@ -8194,6 +8215,7 @@ function railUtil(which) {
   else if (which === 'theme') openThemePage();
   else if (which === 'mono') toggleMono();
   else if (which === 'space') switchSpace();
+  else if (which === 'game') openGame();
   // 'retreat' is a plain link: the browser opens it, this only folds the rail away
 }
 /* The rail's share of the ONE Escape handler (the last, innermost-chrome layer). */
