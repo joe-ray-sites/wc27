@@ -68,6 +68,7 @@
      the safe-area inset; the extra room keeps the header's own content clear of that strip. */
   --mj-top-extra: 0px;
   --mj-sat: calc(env(safe-area-inset-top, 0px) + var(--mj-top-extra));
+  --mj-nav-sab: env(safe-area-inset-bottom, 0px);   /* the bottom nav, and what sits on it */
   --font-mono: 'Source Code Pro', ui-monospace, Menlo, monospace;
   --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -343,7 +344,7 @@ input, select, textarea { font-family: inherit; font-size: 16px; color: inherit;
 
 /* ── Layout ── */
 .content {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(96px + var(--mj-nav-sab));
   background: var(--md-sys-color-background);                        /* the page (see body) */
   min-height: calc(100dvh - 56px - var(--mj-sat));    /* + the top bar = one screen */
   transition: background 0.3s;
@@ -603,8 +604,8 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   background: var(--mj-chrome);
   box-shadow: 0 -1px 0 rgba(0,0,0,0.14);
   display: flex;
-  height: calc(80px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: calc(80px + var(--mj-nav-sab));
+  padding-bottom: var(--mj-nav-sab);
   transition: background 0.3s;
 }
 .nav-tab {
@@ -697,13 +698,13 @@ button.chip:active { border-color: var(--md-sys-color-primary); }
   width: 100%; max-width: 640px;
   /* 92dvh normally; when the keyboard pins the overlay to the visual viewport,
      100% of that smaller box wins, so the sheet never overflows the screen. */
-  height: min(92dvh, 100%); display: flex;
+  height: min(92dvh, calc(100% - var(--mj-sat))); display: flex;
   flex-direction: column;
   box-shadow: 0 -4px 32px rgba(0,0,0,0.35);
   outline: none;
 }
 .sheet-overlay.open .sheet { animation: mjSheetUp 0.28s cubic-bezier(0.22,1,0.36,1); }
-.sheet--auto { height: auto; max-height: min(92dvh, 100%); }
+.sheet--auto { height: auto; max-height: min(92dvh, calc(100% - var(--mj-sat))); }
 .sheet-drag {
   width: 36px; height: 4px; border-radius: 2px;
   background: var(--md-sys-color-outline-variant);
@@ -913,6 +914,11 @@ html.mj-locked, html.mj-locked body { overflow: hidden; }
 
 @supports (-webkit-touch-callout: none) {
   :root { --mj-top-extra: 16px; }
+  /* Opened from the Home Screen the strip reaches about 28px down, and the home bar needs far less
+     than the 34px iOS reserves, so there the header sits lower and the nav closer to the edge. */
+  @media (display-mode: standalone) {
+    :root { --mj-top-extra: min(env(safe-area-inset-top, 0px), 28px); --mj-nav-sab: max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px)); }
+  }
 }
 /* A page restored by the phone's own back or forward gesture appears at once: the system has
    already played its slide, and a second one from the app would follow it. */
@@ -1055,7 +1061,7 @@ html.mj-words-off .lp-plain { display: flex; }
 /* the mini player: keeps playing while he moves around the app */
 .listen-mini {
   position: fixed; z-index: 330; left: 8px; right: 8px;
-  bottom: calc(108px + env(safe-area-inset-bottom, 0px));   /* clear of the raised Sessions button */
+  bottom: calc(108px + var(--mj-nav-sab));   /* clear of the raised Sessions button */
   display: flex; align-items: center; gap: 2px; padding: 6px 6px 8px 6px; border-radius: 18px;
   background: var(--mj-chrome); color: var(--mj-on-chrome);
   box-shadow: 0 10px 28px -10px rgba(0,0,0,0.6); overflow: hidden;
